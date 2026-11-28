@@ -39,18 +39,20 @@ class Stats:
 
 
     def __init__(self, data: Union[DataFrame, ndarray]):
+
         if isinstance(data, ndarray):
             data = DataFrame(data)
 
         if not isinstance(data, DataFrame):
             raise TypeError("data must be a pandas DataFrame or numpy ndarray")
-        if not isinstance(data, DataFrame):
-            raise TypeError("data must be a pandas DataFrame")
 
         self.data = data
         self.num_data = data.select_dtypes(include="number")
         if self.num_data.empty:
             raise ValueError("data has no numerical data.")
+
+        if self.data.columns.duplicated().any():
+            raise ValueError("Duplicate column names detected.")
 
         # Cache des colonnes
         self._column_cache = {}
@@ -182,7 +184,7 @@ class Stats:
 
         def _var(c):
             values = self._get_values(c)
-            mean = sum(values) / len(values)
+            mean = self.mean(c)
 
             return sum(
                 (x - mean) ** 2 for x in values
