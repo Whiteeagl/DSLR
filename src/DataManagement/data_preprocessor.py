@@ -32,22 +32,6 @@ class DataPreprocessor:
         return data
 
 
-    """ def fit_transform(self, data: Stats | None = None):
-        #Fit et applique Clean puis Normalize sur les données.
-        
-        data = self._check_data_validity(data)
-
-        # 1. Nettoyage (outliers + NaN)
-        t_clean = self.cleaner.fit(data=data).transform(data=data)
-
-        # 2. Normalisation
-        stats_clean = Stats(t_clean).stack()
-        t_normalize = self.normalizer.fit(data=stats_clean).transform(data=t_clean)
-
-        self.is_fitted = True
-        return t_normalize """
-
-
     def fit_transform(self, data: Stats | None = None) -> np.ndarray:
         data = self._check_data_validity(data)
 
@@ -70,14 +54,3 @@ class DataPreprocessor:
             raise ValueError("You must call fit_transform() before transform_reverse().")
 
         return self.normalizer.transform_reverse(data)
-
-
-import sys
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise ValueError(f"{sys.argv[0]} : need .csv")
-
-    raw_df = pd.read_csv(sys.argv[1], index_col="Index")
-    stats_df = Stats(data=raw_df)
-    test = DataPreprocessor(data=stats_df).fit_transform()
-    print(test)
