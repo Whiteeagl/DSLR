@@ -19,7 +19,6 @@ class _MinMax(DT):
         self._data = None
         self._data_transformed = None
 
-
     def fit(self, data: Stats) -> "_MinMax":
 
         if not isinstance(data, Stats):
@@ -38,7 +37,6 @@ class _MinMax(DT):
 
         return self
 
-
     def transform(self, data=None) -> np.ndarray:
 
         arr = self._data if data is None else np.asarray(data, dtype=np.float64)
@@ -48,13 +46,12 @@ class _MinMax(DT):
         self._data_transformed = (arr - self._min) / denom
         return self._data_transformed
 
-
     def transform_reverse(self, data=None) -> np.ndarray:
 
         if data is None:
             if self._data_transformed is None:
                 raise ValueError("<class: _MinMax> transform_reverse requires transform before")
-        
+
             arr = self._data_transformed
             self._data_transformed = None
         else:
@@ -71,7 +68,6 @@ class _Standard(DT):
         self._std = None
         self._data = None
         self._data_transformed = None
-
 
     def fit(self, data: Stats) -> "_Standard":
 
@@ -91,7 +87,6 @@ class _Standard(DT):
 
         return self
 
-
     def transform(self, data=None) -> np.ndarray:
 
         arr = self._data if data is None else np.asarray(data, dtype=np.float64)
@@ -99,7 +94,6 @@ class _Standard(DT):
 
         self._data_transformed = (arr - self._mean) / denom
         return self._data_transformed
-
 
     def transform_reverse(self, data=None) -> np.ndarray:
 
@@ -125,7 +119,6 @@ class _Robust(DT):
         self._data = None
         self._data_transformed = None
 
-
     def fit(self, data: Stats) -> "_Robust":
 
         if not isinstance(data, Stats):
@@ -145,7 +138,6 @@ class _Robust(DT):
 
         return self
 
-
     def transform(self, data=None) -> np.ndarray:
 
         arr = self._data if data is None else np.asarray(data, dtype=np.float64)
@@ -154,7 +146,6 @@ class _Robust(DT):
 
         self._data_transformed = (arr - self._q50) / denom
         return self._data_transformed
-
 
     def transform_reverse(self, data=None) -> np.ndarray:
 
@@ -178,9 +169,8 @@ class Normalize(DT):
         "robust": _Robust,
     }
 
-
     def __init__(self, algo: str = "standard"):
-        
+
         if algo not in self.ALGORITHM:
             raise ValueError('<Class: Normalize> : <attribut: "algo"> : key not in dico')
 
@@ -188,20 +178,17 @@ class Normalize(DT):
         self.strat: DT = self.ALGORITHM[algo]()
         self.fitted = False
 
-
     def fit(self, data: Stats) -> "Normalize":
 
         self.strat.fit(data=data)
         self.fitted = True
         return self
 
-
     def transform(self, data=None) -> np.ndarray:
 
         if not self.fitted:
             raise ValueError("<Class: Normalize> : transform requires fit(data) before.")
         return self.strat.transform(data=data)
-
 
     def transform_reverse(self, data=None) -> np.ndarray:
 

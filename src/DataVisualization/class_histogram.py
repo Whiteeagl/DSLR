@@ -36,7 +36,6 @@ class Histogram:
         self._render_grid(fig, courses, houses, cols=4)
         plt.show()
 
-
     def draw_homogeneite(self) -> None:
         """
         Calcule l'homogénéité de chaque cours, affiche un tableau comparatif
@@ -50,8 +49,6 @@ class Histogram:
         ranked = sorted(all_std, key=lambda k: sum(all_std[k]))
         self._create_interactive_histogram(ranked)
 
-
-    # FONCTION FAITE PAR L'IA
     @staticmethod
     def _print_homogeneite_table(all_std: dict[str, list[float]]) -> None:
         """Affiche un tableau stylisé et lisible (du moins au plus homogène)."""
@@ -117,7 +114,6 @@ class Histogram:
             bar = "█" * filled + "░" * (bar_w - filled)
             return f"\033[38;2;{r};{g};{b}m{bar}{RESET}"
 
-
         # Construction des bordures
         widths = [rank_w, name_w, col_w, col_w, col_w, bar_w]
         top_border = f"{BORDER}╭" + "┬".join("─" * (w + 2) for w in widths) + f"╮{RESET}"
@@ -144,7 +140,7 @@ class Histogram:
             rank = n - idx
             is_winner = rank == 1
 
-            rank_str = f"{GOLD}{BOLD}★ 1{RESET}" if is_winner else f"{DIM}{rank:>{rank_w}}{RESET}"
+            # rank_str = f"{GOLD}{BOLD}★ 1{RESET}" if is_winner else f"{DIM}{rank:>{rank_w}}{RESET}"
             # Alignement manuel pour compenser l'étoile si gagnant
             if is_winner:
                 rank_cell = f"{GOLD}{BOLD}{'★ 1':>{rank_w}}{RESET}"
@@ -174,7 +170,6 @@ class Histogram:
             f"{DIM} = min colonne · barre pleine = homogénéité maximale{RESET}\n"
         )
 
-
     # ==========================================================================
     #                           PRÉPARATION DES DONNÉES
     # ==========================================================================
@@ -185,7 +180,6 @@ class Histogram:
         houses = self.df[self.HOUSE_COLUMN]
         course_df = self.df.select_dtypes(include="number")
         return course_df.groupby(houses).agg(lambda col: col.dropna().tolist())
-
 
     def _resolve_houses(self, houses: list | None) -> list:
         """Retourne les maisons demandées, ou toutes celles du dataset par défaut."""
@@ -255,7 +249,6 @@ class Histogram:
             ax.set_ylabel("Nombre d'élèves")
             ax.legend()
 
-
     def _render_grid(self, fig, courses: list, houses: list, cols: int = 4) -> None:
         """Dispose tous les cours en grille avec une légende commune."""
 
@@ -278,7 +271,6 @@ class Histogram:
             bbox_to_anchor=(0.5, 0.99),
         )
         fig.subplots_adjust(top=0.90, bottom=0.08, hspace=0.75, wspace=0.30)
-
 
     def _create_interactive_histogram(
         self, courses: list | str, show_all: bool = False

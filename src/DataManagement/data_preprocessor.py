@@ -18,9 +18,8 @@ class DataPreprocessor:
         self.normalizer = Normalize()
         self.is_fitted = False
 
-    
     def _check_data_validity(self, data) -> Stats:
-        
+
         if data is None:
             if self.data is None:
                 raise ValueError("No data provided.")
@@ -30,7 +29,6 @@ class DataPreprocessor:
             raise TypeError("Data must be of <class: Stats> type")
 
         return data
-
 
     def fit_transform(self, data: Stats | None = None) -> np.ndarray:
         data = self._check_data_validity(data)
@@ -44,8 +42,6 @@ class DataPreprocessor:
 
         self.is_fitted = True
         return t_normalize
-
-
 
     def transform_reverse(self, data):
         """Annule la normalisation sur des données transformées."""

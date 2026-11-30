@@ -12,13 +12,11 @@ class Clean(DataTransformer):
         self.bounds = {}
         self.columns = None
 
-
     def _check_data_validity(self, data):
 
         if not isinstance(data, Stats):
             raise TypeError("Data must be from <class: Stats> type")
         return data
-
 
     def fit(self, data: Stats) -> "Clean":
         """Apprend les bornes d'outliers et les valeurs de remplacement par colonne."""
@@ -30,10 +28,10 @@ class Clean(DataTransformer):
         self.bounds = {}
 
         for column in self.columns:
-            
+
             # Médiane depuis la classe Stats du coup
             value = data.median(column=column)
-            
+
             if pd.isna(value):
                 raise ValueError(f"Cannot calculate a replacement for '{column}'.")
             self.fill_values[column] = value
@@ -42,11 +40,10 @@ class Clean(DataTransformer):
             q1 = data.quantile(q=0.25, column=column)
             q3 = data.quantile(q=0.75, column=column)
             iqr = q3 - q1
-            
+
             self.bounds[column] = (q1 - 1.5 * iqr, q3 + 1.5 * iqr)
 
         return self
-
 
     def transform(self, data: Stats) -> pd.DataFrame:
         """Remplace les outliers par NaN puis remplit tous les NaN."""
@@ -72,7 +69,6 @@ class Clean(DataTransformer):
             cleaned_data[column] = cleaned_data[column].fillna(fill_val)
 
         return cleaned_data
-
 
     def transform_reverse(self):
         """
