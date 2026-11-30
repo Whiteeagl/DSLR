@@ -23,6 +23,7 @@ py-modules = [
     "describe",
     "main_test",
     "histogram",
+    "class_histogram",
     "scatter"
 ]
 

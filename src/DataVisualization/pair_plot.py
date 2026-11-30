@@ -1,4 +1,3 @@
-import argparse
 import sys
 
 import matplotlib.pyplot as plt

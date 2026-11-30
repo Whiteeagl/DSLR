@@ -1,67 +1,72 @@
-from src.DataManagement.data_transformer import DataTransformer
-from src.DataManagement.stats import Stats
+from __future__ import annotations
 import pandas as pd
+
+from DataManagement.data_transformer import DataTransformer
+from DataManagement.stats import Stats
 
 
 class Clean(DataTransformer):
 
     def __init__(self):
         self.fill_values = {}
+        self.bounds = {}
         self.columns = None
 
-    def fit(self, data):
-        """
-        Learn the replacement values for missing data.
-        """
+    def _check_data_validity(self, data):
 
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("Data must be a Pandas DataFrame.")
+        if not isinstance(data, Stats):
+            raise TypeError("Data must be from <class: Stats> type")
+        return data
 
-        if data.empty:
-            raise ValueError("The dataset is empty.")
+    def fit(self, data: Stats) -> "Clean":
+        """Apprend les bornes d'outliers et les valeurs de remplacement par colonne."""
 
-        if data.columns.duplicated().any():
-            raise ValueError("Duplicate column names detected.")
+        data = self._check_data_validity(data=data)
 
-        self.columns = data.columns.tolist()
+        self.columns = data.num_data.columns.tolist()
         self.fill_values = {}
-        my_stats = Stats(data=data)
-        # describe_median = Describe().quartile_50()
+        self.bounds = {}
 
-        for column in data.columns:
-            if pd.api.types.is_numeric_dtype(data[column]):
-                value = my_stats.median(column=column)
-            else:
-                mode = data[column].mode(dropna=True)
-                if mode.empty:
-                    raise ValueError(
-                        f"Column '{column}' contains only missing values."
-                    )
-                value = mode.iloc[0]
+        for column in self.columns:
+
+            # Médiane depuis la classe Stats du coup
+            value = data.median(column=column)
 
             if pd.isna(value):
-                raise ValueError(
-                    f"Cannot calculate a replacement for '{column}'."
-                )
+                raise ValueError(f"Cannot calculate a replacement for '{column}'.")
             self.fill_values[column] = value
+
+            # Calcul des bornes IQR via Stats
+            q1 = data.quantile(q=0.25, column=column)
+            q3 = data.quantile(q=0.75, column=column)
+            iqr = q3 - q1
+
+            self.bounds[column] = (q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+
         return self
 
-    def transform(self, data):
-        """
-        Replace missing values using the values learned in fit().
-        """
+    def transform(self, data: Stats) -> pd.DataFrame:
+        """Remplace les outliers par NaN puis remplit tous les NaN."""
+
+        data = self._check_data_validity(data=data)
 
         if self.columns is None:
             raise ValueError("You must call fit() before transform().")
-        if data.empty:
-            raise TypeError("The dataset is empty.")
-        if data.columns.tolist() != self.columns:
+        if data.num_data.columns.tolist() != self.columns:
             raise ValueError("The columns do not match the fitted dataset.")
 
-        cleaned_data = data.copy()
+        cleaned_data = data.num_data.copy()
 
-        for column, value in self.fill_values.items():
-            cleaned_data[column] = cleaned_data[column].fillna(value)
+        for column in self.columns:
+            b1, b2 = self.bounds[column]
+            fill_val = self.fill_values[column]
+
+            # 1. Dégage les outliers -> deviennent NaN
+            cleaned_data[column] = cleaned_data[column].where(
+                cleaned_data[column].between(b1, b2)
+            )
+            # 2. Remplit les NaN (d'origine + outliers) par la médiane apprise
+            cleaned_data[column] = cleaned_data[column].fillna(fill_val)
 
         return cleaned_data
 

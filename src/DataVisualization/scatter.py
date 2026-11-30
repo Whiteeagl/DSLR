@@ -5,14 +5,14 @@ import pandas as pd
 import numpy as np
 import seaborn as sns
 
-from src.DataManagement.normalize import Normalize
-from src.DataManagement.data_preprocessor import DataPreprocessor
-from src.DataManagement.stats import Stats
-from src.DataVisualization.histogram import get_dico
+from DataManagement.normalize import Normalize
+from DataManagement.data_preprocessor import DataPreprocessor
+from DataManagement.stats import Stats
 
-from src.macro import HOUSE_COLORS
+from macro import HOUSE_COLORS
 
 
+# A METTRE A JOUR AVEC UN FICHIER CLASSE SCATTER ET AVEC PREPROCESSOR
 class Scatter:
 
     def __init__(self):
@@ -212,9 +212,9 @@ if __name__ == "__main__":
         raise ValueError("Error: Dataset is empty.")
 
     preprocessor = DataPreprocessor()
-    preprocessor.fit(df)
+    preprocessor.fit_transform(df)
 
-    train_transform = preprocessor.transform(df)
+    # train_transform = preprocessor.transform(df)
 
     # Find the two most correlated features
     scatter = Scatter()

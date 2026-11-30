@@ -1,53 +1,51 @@
-from .clean import Clean
+import numpy as np
+
+from DataManagement.clean import Clean
+from DataManagement.stats import Stats
+from DataManagement.normalize import Normalize
 
 
 class DataPreprocessor:
-    def __init__(self):
-        self.transformers = [
-            Clean()
-        ]
-        self.isFitted = False
 
-    def fit(self, data):
-        """
-        Fit every transformer in the pipeline
-        """
+    def __init__(self, data: Stats | None = None):
 
-        current_data = data.copy()
-        for transformer in self.transformers:
-            transformer.fit(current_data)
-            current_data = transformer.transform(current_data)
-        self.isFitted = True
-        return self
+        if data is not None and not isinstance(data, Stats):
+            raise TypeError("Data must be of <class: Stats> type")
 
-    def transform(self, data):
-        """
-        Apply every fitted transformation
-        """
-        if not self.isFitted:
-            raise ValueError("You must call fit() before transform().")
+        self.data = data
+        self.cleaner = Clean()
+        self.normalizer = Normalize()
+        self.is_fitted = False
 
-        current_data = data.copy()
-        for transformer in self.transformers:
-            current_data = transformer.transform(current_data)
-        return current_data
+    def _check_data_validity(self, data) -> Stats:
 
-    def fit_and_transform(self, data):
-        """
-        Fit and transform directly the dataset
-        """
+        if data is None:
+            if self.data is None:
+                raise ValueError("No data provided.")
+            return self.data
 
-        return self.fit(data).transform(data)
+        if not isinstance(data, Stats):
+            raise TypeError("Data must be of <class: Stats> type")
+
+        return data
+
+    def fit_transform(self, data: Stats | None = None) -> np.ndarray:
+        data = self._check_data_validity(data)
+
+        # 1. Clean : Stats -> pd.DataFrame propre (sans NaN ni outliers)
+        t_clean = self.cleaner.fit(data=data).transform(data=data)
+
+        # 2. Normalize : Stats(t_clean) (par colonne) -> np.ndarray normalisé
+        stats_clean = Stats(t_clean)
+        t_normalize = self.normalizer.fit(data=stats_clean).transform(data=t_clean)
+
+        self.is_fitted = True
+        return t_normalize
 
     def transform_reverse(self, data):
-        """
-        Reverse transformations in reverse order.
-        """
-        if not self.isFitted:
-            raise ValueError("You must call fit() before transform_reverse().")
+        """Annule la normalisation sur des données transformées."""
 
-        current_data = data.copy()
-        for transformer in self.transformers:
-            current_data = transformer.transform_reverse(current_data)
+        if not self.is_fitted:
+            raise ValueError("You must call fit_transform() before transform_reverse().")
 
-        return current_data
+        return self.normalizer.transform_reverse(data)
