@@ -1,6 +1,9 @@
 import numpy as np
 
-from DataManagement.stats import Stats
+
+# Fonction mean
+def external_mean(values, total):
+    return sum(values) / total
 
 
 # Calcul de Z -- Score d'un eleve apres avoir recupere ses notes et les poids des features concernees
@@ -22,12 +25,13 @@ def binary_cross_entropy(y_true: np.ndarray, y_pred: np.ndarray, house: str) -> 
 
     y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
 
-    cost = -np.mean(
-        y_binary * np.log(y_pred)
-        + (1 - y_binary) * np.log(1 - y_pred)
-    )
+    values = y_binary * np.log(y_pred) + (1 - y_binary) * np.log(1 - y_pred)
+    cost_homemade = - external_mean(values, len(y_binary))
 
-    return cost
+    cost_real = - np.mean(values)
+
+    print(f"Real cost = {cost_real} // Homemade = {cost_homemade}")
+    return cost_homemade
 
 
 if __name__ == "__main__":
@@ -42,4 +46,4 @@ if __name__ == "__main__":
     predict = np.array([0.9, 0.2, 0.8, 0.1, 0.3])
 
     cost = binary_cross_entropy(houses, predict, "Gryffindor")
-    print(cost)
+    # print(cost)
