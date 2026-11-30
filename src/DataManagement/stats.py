@@ -4,6 +4,8 @@ from math import sqrt
 from typing import Optional, Union
 from numpy import ndarray
 
+from macro import (QUANTILE_25, QUANTILE_50, QUANTILE_75)
+
 
 ColumnSelector = Optional[Union[str, list[str], tuple[str, ...]]]
 ALL_COLUMNS = object()
@@ -58,19 +60,23 @@ class Stats:
         # Cache des colonnes
         self._column_cache = {}
         self._sorted_cache = {}
+        self._nan_cache = {}
 
         # Cache global
         self.cleaned_num_data = None
 
         for column in self.num_data.columns:
+            values = []
+            nan_count = 0
 
-            values = [
-                value
-                for value in self.num_data[column].tolist()
-                if notna(value)
-            ]
+            for value in self.num_data[column].tolist():
+                if value != value:  # ou not notna(value)
+                    nan_count += 1
+                else:
+                    values.append(value)
 
             self._column_cache[column] = values
+            self._nan_cache[column] = nan_count
 
     # STACK
     def stack(self):
@@ -239,10 +245,48 @@ class Stats:
 
         return self._compute(_quantile, column)
 
+
+    def lower_bound(self, column: ColumnSelector = None):
+
+        def _get_lower_bound(col):
+
+            q1 = self.quantile(column=col, q=QUANTILE_25)
+            q3 = self.quantile(column=col, q=QUANTILE_75)
+
+            return q1 - 1.5 * (q3 - q1)
+
+        return self._compute(_get_lower_bound, column)
+
+
+    def upper_bound(self, column: ColumnSelector = None):
+
+        def _get_upper_bound(col):
+
+            q1 = self.quantile(column=col, q=QUANTILE_25)
+            q3 = self.quantile(column=col, q=QUANTILE_75)
+
+            return q3 + 1.5 * (q3 - q1)
+
+        return self._compute(_get_upper_bound, column)
+
+
+    def outliers_count(self, columns: ColumnSelector = None):
+
+        def _count(col):
+
+            lb = self.lower_bound(column=col)
+            ub = self.upper_bound(column=col)
+            values = self._get_values(column=col)
+
+            return sum(1 for x in values if x <= lb or x >= ub)
+
+        return self._compute(_count, columns)
+    
+
     # MEDIAN
     def median(self, column: ColumnSelector = None):
 
-        return self.quantile(0.5, column)
+        return self.quantile(QUANTILE_50, column)
 
     def keys(self):
 
@@ -251,3 +295,9 @@ class Stats:
     def values(self):
 
         return [v for v in self._column_cache.values()]
+
+
+    # Par défaut sur toutes les colonnes dans le __init__
+    def missing(self):
+
+        return self._nan_cache
