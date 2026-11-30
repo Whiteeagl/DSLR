@@ -1,11 +1,9 @@
-import sys
-
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import seaborn as sns
 
-from macro import HOUSE_COLORS
+from macro import HOUSE_COLORS, HOUSE_COL_KEY
 
 
 class Scatter:
@@ -28,8 +26,8 @@ class Scatter:
             raise TypeError(f"Column '{y_col}' must be numeric.")
 
         plot_columns = [x_col, y_col]
-        if "Hogwarts House" in self.df.columns:
-            plot_columns.append("Hogwarts House")
+        if HOUSE_COL_KEY in self.df.columns:
+            plot_columns.append(HOUSE_COL_KEY)
 
         plot_data = self.df[plot_columns].replace(
             [np.inf, -np.inf], np.nan
@@ -58,9 +56,9 @@ class Scatter:
         # Plot
         plt.figure(figsize=(9, 6))
 
-        if "Hogwarts House" in plot_data.columns:
+        if HOUSE_COL_KEY in plot_data.columns:
             for house, color in HOUSE_COLORS.items():
-                mask = plot_data['Hogwarts House'] == house
+                mask = plot_data[HOUSE_COL_KEY] == house
 
                 if mask.any():
                     plt.scatter(

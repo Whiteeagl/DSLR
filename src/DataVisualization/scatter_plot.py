@@ -5,6 +5,8 @@ from DataVisualization.classes.class_scatter import Scatter
 from DataManagement.data_preprocessor import DataPreprocessor
 from DataManagement.stats import Stats
 
+from macro import HOUSE_COL_KEY
+
 if __name__ == "__main__":
 
     if len(sys.argv) != 2:
@@ -21,9 +23,9 @@ if __name__ == "__main__":
 
     # Preprocess data
     preprocessor = DataPreprocessor()
-    train_transform = preprocessor.fit_transform(data=Stats(df))
+    train_transform = preprocessor.fit_transform(data=Stats(df))["features"]
 
-    # Get back the dataframe (ndarray -> pd.dataframe)
+    # Get back to the dataframe (ndarray -> pd.dataframe)
     numeric_data = Stats(df).num_data
     train_transform = pd.DataFrame(
         train_transform,
@@ -31,9 +33,9 @@ if __name__ == "__main__":
         index=numeric_data.index
     )
 
-    if "Hogwarts House" in df.columns:
-        train_transform["Hogwarts House"] = df.loc[
-            train_transform.index, "Hogwarts House"
+    if HOUSE_COL_KEY in df.columns:
+        train_transform[HOUSE_COL_KEY] = df.loc[
+            train_transform.index, HOUSE_COL_KEY
         ]
 
     # Find the two most correlated features

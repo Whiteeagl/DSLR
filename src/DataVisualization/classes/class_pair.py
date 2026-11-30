@@ -2,6 +2,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from macro import HOUSE_COL_KEY
+
 
 class PairPlot:
     """
@@ -18,7 +20,7 @@ class PairPlot:
 
     def plot(self):
 
-        hue = "Hogwarts House" if "Hogwarts House" in self.df.columns else None
+        hue = HOUSE_COL_KEY if HOUSE_COL_KEY in self.df.columns else None
 
         # Select only numeric columns (no infinite values)
         # and drop columns with all NaN values
