@@ -1,6 +1,6 @@
 import sys
 import pandas as pd
-from class_histogram import Histogram
+from classes.class_histogram import Histogram
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
