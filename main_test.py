@@ -171,7 +171,7 @@ def test_preprocessor_pipeline(csv_file: str = "datasets/dataset_train.csv", n_r
 
     # 2. Fit & Transform en une seule passe
     preprocessor = DataPreprocessor()
-    train_transform = preprocessor.fit_transform(Stats(data_load))
+    train_transform = preprocessor.fit_transform(Stats(data_load))["features"]
 
     if isinstance(train_transform, np.ndarray):
         df_clean_view = pd.DataFrame(train_transform[:, :len(num_cols)], columns=num_cols)
@@ -179,6 +179,7 @@ def test_preprocessor_pipeline(csv_file: str = "datasets/dataset_train.csv", n_r
         cols_match = all_num_cols[:train_transform.shape[1]]
         df_for_summary = pd.DataFrame(train_transform, columns=cols_match)
     else:
+        print(train_transform)
         df_clean_view = train_transform[num_cols]
         nan_remaining = int(train_transform.isnull().sum().sum())
         df_for_summary = train_transform

@@ -4,3 +4,5 @@ HOUSE_COLORS = {
         "Ravenclaw": "blue",
         "Slytherin": "green",
     }
+
+HOUSE_COL_KEY = "Hogwarts House"
