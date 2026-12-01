@@ -1,18 +1,25 @@
 import numpy as np
 from LogisticRegression.maths import calculate_z, sigmoid, binary_cross_entropy, external_mean
 
+# Difference entre le calcul du gradient et la descente de gradients
+# Calcul du gradient: calcule la direction et le cout pour modifier les parametres du modele
+# Descente de gradient: utilise le gradient pour mettre a jour les parametres du modele et reduire le cout
+
 
 # Calcul de la descente de gradient
-def gradient_descent(X, y_true, house, bias, weights, learning_rate, it):
+# Cost_history : liste des couts pour chaque iteration (a enlever si on est hors test)
+# Learning rate: taux d'apprentissage / pas a ajuster pour gerer la vitesse de convergence
+def gradient_descent(X, y_true, house, weights, bias, learning_rate, it):
     total = len(y_true)
     y_binary = (y_true == house).astype(int)
+    cost_history = []
 
     for _ in range(it):
         z = calculate_z(X, weights, bias)
         y_pred = sigmoid(z)
 
         log_loss = binary_cross_entropy(y_true, y_pred, house)
-        print(f"Cost: {log_loss}")
+        cost_history.append(log_loss)
 
         errors = y_pred - y_binary
 
@@ -20,85 +27,127 @@ def gradient_descent(X, y_true, house, bias, weights, learning_rate, it):
         gw = np.dot(X.T, errors) / total
 
         # Bias gradient
-        gb = external_mean(errors)
+        gb = external_mean(errors, total)
 
         # Mise a jour des poids et du bias
         weights -= learning_rate * gw
         bias -= learning_rate * gb
 
-    return weights, bias
+    return weights, bias, cost_history
 
 
-if __name__ == "__main__":
-    # Fake dataset: 8 students, 4 features
-    X = np.array([
-        [80, 75, 70, 85],
-        [90, 85, 80, 90],
-        [75, 80, 65, 70],
-        [85, 90, 75, 80],
-        [30, 40, 35, 45],
-        [25, 30, 40, 35],
-        [45, 35, 30, 40],
-        [40, 45, 50, 30]
-    ], dtype=float)
+# Fonction d'affichage du tableau d'evolution du cout pour chaque maison
+def print_cost_table(all_costs: dict[str, list[float]]) -> None:
+    """Affiche 5 moments cles de l'evolution du cout pour chaque maison."""
 
-    # Normalize the features for this test
-    X = X / 100
+    RESET = "\033[0m"
+    BOLD = "\033[1m"
+    DIM = "\033[2m"
+    BORDER = "\033[38;2;110;118;129m"
 
-    # Real houses
-    y_true = np.array([
-        "Gryffindor",
-        "Gryffindor",
-        "Gryffindor",
-        "Gryffindor",
-        "Slytherin",
-        "Slytherin",
-        "Ravenclaw",
-        "Hufflepuff"
-    ])
+    HOUSE_COLORS = {
+        "Gryffindor": "\033[38;2;235;65;65m",
+        "Hufflepuff": "\033[38;2;255;200;40m",
+        "Ravenclaw": "\033[38;2;65;125;230m",
+        "Slytherin": "\033[38;2;70;175;90m",
+    }
 
-    # Training parameters
-    house = "Gryffindor"
-    weights = np.zeros(X.shape[1])
-    bias = 0.0
+    rank_w = 12
+    cost_w = 14
+    bar_w = 20
 
-    learning_rate = 0.1
-    iterations = 1000
+    sep = f"{BORDER}│{RESET}"
 
-    # Initial cost
-    initial_predictions = sigmoid(np.dot(X, weights) + bias)
-    initial_cost = binary_cross_entropy(
-        y_true, initial_predictions, house
+    top = (
+        f"{BORDER}╭{'─' * (rank_w + 2)}"
+        f"┬{'─' * (cost_w + 2)}"
+        f"┬{'─' * (bar_w + 2)}╮{RESET}"
     )
 
-    print(f"Initial cost: {initial_cost:.4f}")
-
-    # Train the model
-    weights, bias = gradient_descent(
-        X,
-        y_true,
-        house,
-        weights,
-        bias,
-        learning_rate,
-        iterations
+    middle = (
+        f"{BORDER}├{'─' * (rank_w + 2)}"
+        f"┼{'─' * (cost_w + 2)}"
+        f"┼{'─' * (bar_w + 2)}┤{RESET}"
     )
 
-    # Final predictions and cost
-    final_predictions = sigmoid(np.dot(X, weights) + bias)
-    final_cost = binary_cross_entropy(
-        y_true, final_predictions, house
+    bottom = (
+        f"{BORDER}╰{'─' * (rank_w + 2)}"
+        f"┴{'─' * (cost_w + 2)}"
+        f"┴{'─' * (bar_w + 2)}╯{RESET}"
     )
 
-    print(f"Final cost: {final_cost:.4f}")
-    print(f"Weights: {weights}")
-    print(f"Bias: {bias:.4f}")
+    # Les 5 moments cles de l'entrainement
+    milestones = [
+        (0.00, "Debut"),
+        (0.33, "1/3"),
+        (0.50, "Moitie"),
+        (0.75, "3/4"),
+        (1.00, "Fin"),
+    ]
 
-    # Display predictions
-    print("\nPredictions:")
-    for i, prediction in enumerate(final_predictions):
+    for house, costs in all_costs.items():
+
+        color = HOUSE_COLORS[house]
+        total_iterations = len(costs)
+
+        # Recuperation des indices correspondants
+        selected = {}
+
+        for ratio, label in milestones:
+            index = round(ratio * (total_iterations - 1))
+            selected[index] = label
+
+        initial_cost = costs[0]
+        final_cost = costs[-1]
+
+        print(f"\n{color}{BOLD}🏰 {house.upper()}{RESET}")
         print(
-            f"Student {i + 1}: "
-            f"{prediction:.4f} - "
-            f"{'Gryffindor' if prediction >= 0.5 else 'Not Gryffindor'}"
+            f"{DIM}   Initial cost : {initial_cost:.6f} | "
+            f"Final cost : {final_cost:.6f} | "
+            f"Iterations : {total_iterations}{RESET}\n"
         )
+
+        print(top)
+
+        print(
+            f"{sep} {BOLD}{'Moment':<{rank_w}}{RESET} "
+            f"{sep} {BOLD}{'Cost':>{cost_w}}{RESET} "
+            f"{sep} {BOLD}{'Evolution':<{bar_w}}{RESET} {sep}"
+        )
+
+        print(middle)
+
+        max_cost = max(costs)
+        min_cost = min(costs)
+
+        for index, label in selected.items():
+
+            cost = costs[index]
+
+            # Evolution du cout entre le debut et la fin
+            if max_cost == min_cost:
+                ratio = 1.0
+            else:
+                ratio = (max_cost - cost) / (max_cost - min_cost)
+
+            filled = round(ratio * bar_w)
+            bar = "█" * filled + "░" * (bar_w - filled)
+
+            print(
+                f"{sep} {label:<{rank_w}} "
+                f"{sep} {color}{cost:>{cost_w}.6f}{RESET} "
+                f"{sep} {color}{bar}{RESET} {sep}"
+            )
+
+        print(bottom)
+
+        improvement = (
+            (initial_cost - final_cost) / initial_cost * 100
+            if initial_cost != 0 else 0
+        )
+
+        print(
+            f"\n{color}{BOLD}✓ Amelioration : "
+            f"{improvement:.2f}%{RESET}"
+        )
+

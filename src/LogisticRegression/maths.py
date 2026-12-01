@@ -7,6 +7,7 @@ def external_mean(values, total):
 
 
 # Calcul de Z -- Score d'un eleve apres avoir recupere ses notes et les poids des features concernees
+# Le bias est un parametre appris par le modele qui sert a decaler le score global, independement des notes de l'eleve
 def calculate_z(X: np.ndarray, weights: np.ndarray, bias: float) -> float:
     return np.dot(X, weights) + bias
 
