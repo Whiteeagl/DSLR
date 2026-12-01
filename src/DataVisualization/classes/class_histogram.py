@@ -4,15 +4,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
 
-from macro import HOUSE_COLORS
+from macro import HOUSE_COLORS, HOUSE_COL_KEY
 from DataManagement.stats import Stats
 from DataManagement.normalize import Normalize
 
 
 class Histogram:
     """Visualisation des notes par maison sous forme d'histogrammes."""
-
-    HOUSE_COLUMN = "Hogwarts House"
 
     def __init__(self, df: pd.DataFrame, bins: int = 25):
         self.df = df
@@ -177,7 +175,7 @@ class Histogram:
     def _get_dico(self) -> pd.DataFrame:
         """Regroupe les notes numériques par maison en supprimant les NaN."""
 
-        houses = self.df[self.HOUSE_COLUMN]
+        houses = self.df[HOUSE_COL_KEY]
         course_df = self.df.select_dtypes(include="number")
         return course_df.groupby(houses).agg(lambda col: col.dropna().tolist())
 
@@ -185,7 +183,7 @@ class Histogram:
         """Retourne les maisons demandées, ou toutes celles du dataset par défaut."""
 
         if not houses:
-            return list(self.df[self.HOUSE_COLUMN].dropna().unique())
+            return list(self.df[HOUSE_COL_KEY].dropna().unique())
         return list(houses)
 
     # ==========================================================================
@@ -232,7 +230,7 @@ class Histogram:
         """Trace l'histogramme d'un cours pour les maisons données."""
 
         for house in houses:
-            scores = self.df[self.df[self.HOUSE_COLUMN] == house][course].dropna()
+            scores = self.df[self.df[HOUSE_COL_KEY] == house][course].dropna()
             ax.hist(
                 scores,
                 bins=self.bins,

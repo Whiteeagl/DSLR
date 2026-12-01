@@ -1,3 +1,4 @@
+# Couleurs des maisons
 HOUSE_COLORS = {
         "Gryffindor": "red",
         "Hufflepuff": "gold",
@@ -5,4 +6,10 @@ HOUSE_COLORS = {
         "Slytherin": "green",
     }
 
+# key Colonne maisons
 HOUSE_COL_KEY = "Hogwarts House"
+
+# Quantiles
+QUANTILE_25 = 0.25
+QUANTILE_50 = 0.50
+QUANTILE_75 = 0.75

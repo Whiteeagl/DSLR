@@ -29,7 +29,7 @@ class Describe:
     def to_dataframe(self) -> DataFrame:
         """Crée et renvoie un nouveau DataFrame pandas à partir des métriques calculées"""
 
-        stats = {
+        _stats = {
             "Count": self.clean_data.count(column=ALL_COLUMNS),
             "Mean": self.clean_data.mean(column=ALL_COLUMNS),
             "Std": self.clean_data.std(column=ALL_COLUMNS),
@@ -40,18 +40,56 @@ class Describe:
             "Max": self.clean_data.max(column=ALL_COLUMNS)
         }
 
-        return DataFrame(stats, index=self.clean_data.keys()).T
+        _bonus_stats = {
+            "NaN_count": self.clean_data.missing(),
+            "Low_bound": self.clean_data.lower_bound(column=ALL_COLUMNS),
+            "Upp_bound": self.clean_data.upper_bound(column=ALL_COLUMNS),
+            "Outliers_count": self.clean_data.outliers_count(columns=ALL_COLUMNS)
+        }
+
+        stats = DataFrame(_stats, index=self.clean_data.keys()).T
+        bonus_stats = DataFrame(_bonus_stats, index=self.clean_data.keys()).T
+
+        return {"Stn" : stats, "Stb" : bonus_stats}
 
 
-if "__main__" == __name__:
+if __name__ == "__main__":
+    from rich.console import Console
+    from rich.table import Table
+    from rich import box
+
     if len(argv) != 2:
-        raise ValueError(f"{argv[0]} : need .csv")
+        raise ValueError(f"Usage: python {argv[0]} <dataset.csv>")
 
     d = Describe(csv_file=argv[1])
+    res = d.to_dataframe()
+    console = Console()
 
-    # Afficher les données de notre Describe sur le même format que le natif
-    print(d.to_dataframe())
+    def print_styled_table(df, title: str, accent_color: str):
+        # On transpose (.T) pour que les matières soient en lignes : ça tient sur n'importe quel écran !
+        df_t = df.T
+        table = Table(
+            title=title,
+            box=box.ROUNDED,
+            header_style=f"bold {accent_color}",
+            border_style="bright_black",
+            row_styles=["none", "dim"],  # Alterne légèrement la luminosité des lignes
+        )
 
-    # Vrai describe de pandas
-    print(d.clean_data.num_data.describe())
+        table.add_column("📚 Feature", style="bold white", no_wrap=True)
+        for col in df_t.columns:
+            table.add_column(str(col), justify="right", style=accent_color)
 
+        for idx, row in df_t.iterrows():
+            formatted_vals = [
+                f"{val:.0f}" if col in ("Count", "NaN_count", "Outliers_count") else f"{val:.2f}"
+                for col, val in row.items()
+            ]
+            table.add_row(str(idx), *formatted_vals)
+
+        console.print()
+        console.print(table)
+
+    print_styled_table(res["Stn"], "📊 Describe — Statistiques Principales", "cyan")
+    print_styled_table(res["Stb"], "✨ Bonus — Valeurs Manquantes & Outliers", "magenta")
+    console.print()
