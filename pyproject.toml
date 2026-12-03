@@ -30,7 +30,8 @@ py-modules = [
     "pair_plot",
     "class_pair",
     "maths",
-    "gradient_descent"
+    "gradient_descent",
+    "logreg_train"
 ]
 
 [tool.setuptools.packages.find]

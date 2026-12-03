@@ -13,3 +13,7 @@ HOUSE_COL_KEY = "Hogwarts House"
 QUANTILE_25 = 0.25
 QUANTILE_50 = 0.50
 QUANTILE_75 = 0.75
+
+# EXPORT / IMPORT FILE'S NAME
+EXPORT_FILE = "model.json"
+IMPORT_FILE = "model.json"
