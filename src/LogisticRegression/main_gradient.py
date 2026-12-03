@@ -1,9 +1,109 @@
-import numpy as np
-from LogisticRegression.gradient_descent import gradient_descent, print_cost_table
 
-# Testeur sur la descente de gradient pour chaque maison
-# avec un petit lot de donnees fictives
-if __name__ == "__main__":
+import numpy as np
+
+from LogisticRegression.gradient_descent import GradientDescent
+
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
+from rich import box
+
+
+console = Console()
+
+
+def display_header():
+    console.print(
+        Panel(
+            "[bold cyan]GRADIENT DESCENT[/bold cyan]\n"
+            "[white]One-vs-Rest Training[/white]\n"
+            "[dim]Harry Potter Houses Classification[/dim]",
+            border_style="cyan",
+            padding=(1, 2)
+        )
+    )
+
+
+def display_training_summary(all_models):
+    table = Table(
+        title="Training Summary",
+        box=box.ROUNDED,
+        border_style="cyan",
+        header_style="bold cyan",
+        show_lines=True
+    )
+
+    table.add_column("House", style="bold")
+    table.add_column("Initial Cost", justify="right")
+    table.add_column("Final Cost", justify="right")
+    table.add_column("Improvement", justify="right")
+    table.add_column("Iterations", justify="right")
+    table.add_column("Status", justify="center")
+
+    for house, model in all_models.items():
+
+        costs = model.cost_history
+
+        initial_cost = costs[0]
+        final_cost = costs[-1]
+
+        improvement = (
+            (initial_cost - final_cost) / initial_cost * 100
+            if initial_cost != 0 else 0
+        )
+
+        status = (
+            "[green]CONVERGED[/green]"
+            if final_cost < initial_cost
+            else "[yellow]CHECK[/yellow]"
+        )
+
+        table.add_row(
+            house,
+            f"{initial_cost:.6f}",
+            f"{final_cost:.6f}",
+            f"[green]{improvement:.2f}%[/green]",
+            str(model.it),
+            status
+        )
+
+    console.print(table)
+
+
+def display_model_parameters(all_models):
+    table = Table(
+        title="Learned Model Parameters",
+        box=box.ROUNDED,
+        border_style="magenta",
+        header_style="bold magenta",
+        show_lines=True
+    )
+
+    table.add_column("House", style="bold")
+    table.add_column("Weight 1", justify="right")
+    table.add_column("Weight 2", justify="right")
+    table.add_column("Weight 3", justify="right")
+    table.add_column("Weight 4", justify="right")
+    table.add_column("Bias", justify="right")
+
+    for house, model in all_models.items():
+
+        table.add_row(
+            house,
+            *[f"{weight:.5f}" for weight in model.weights],
+            f"{model.bias:.5f}"
+        )
+
+    console.print(table)
+
+
+def main():
+
+    display_header()
+
+    # --------------------------------------------------
+    # DATASET FICTIF
+    # --------------------------------------------------
 
     X = np.array([
         [80, 75, 70, 85],
@@ -39,30 +139,79 @@ if __name__ == "__main__":
     learning_rate = 0.1
     iterations = 3000
 
-    all_costs = {}
     all_models = {}
+
+    # --------------------------------------------------
+    # TRAINING - ONE-VS-REST
+    # --------------------------------------------------
+
+    console.print("\n[bold yellow]1. MODEL TRAINING[/bold yellow]\n")
 
     for house in houses:
 
-        weights = np.zeros(X.shape[1])
-        bias = 0.0
-
-        weights, bias, cost_history = gradient_descent(
-            X,
-            y_true,
-            house,
-            weights,
-            bias,
-            learning_rate,
-            iterations
+        console.print(
+            f"[bold cyan]Training {house}...[/bold cyan]"
         )
 
-        all_costs[house] = cost_history
+        model = GradientDescent(
+            X=X,
+            y_true=y_true,
+            house=house,
+            weights=np.zeros(X.shape[1]),
+            bias=0.0,
+            learning_rate=learning_rate,
+            it=iterations
+        )
 
-        all_models[house] = {
-            "weights": weights,
-            "bias": bias
-        }
+        with console.status(
+            f"[yellow]Optimizing {house}...[/yellow]"
+        ):
+            model.gradient_descent()
 
-    # Affichage des 4 tableaux
-    print_cost_table(all_costs)
+        all_models[house] = model
+
+        console.print(
+            f"[green]✓ {house} training completed[/green]"
+        )
+
+    # --------------------------------------------------
+    # TRAINING SUMMARY
+    # --------------------------------------------------
+
+    console.print("\n[bold yellow]2. TRAINING COMPARISON[/bold yellow]\n")
+
+    display_training_summary(all_models)
+
+    # --------------------------------------------------
+    # COST EVOLUTION
+    # --------------------------------------------------
+
+    console.print("\n[bold yellow]3. COST EVOLUTION[/bold yellow]")
+
+    for model in all_models.values():
+        model.print_cost_table()
+
+    # --------------------------------------------------
+    # MODEL PARAMETERS
+    # --------------------------------------------------
+
+    console.print("\n[bold yellow]4. LEARNED PARAMETERS[/bold yellow]\n")
+
+    display_model_parameters(all_models)
+
+    # --------------------------------------------------
+    # FINAL SUMMARY
+    # --------------------------------------------------
+
+    console.print(
+        Panel(
+            "[bold green]ALL FOUR MODELS HAVE BEEN TRAINED[/bold green]\n"
+            "[white]One-vs-Rest training completed successfully.[/white]",
+            border_style="green",
+            padding=(1, 2)
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,33 +1,53 @@
+
 import numpy as np
-from LogisticRegression.maths import external_mean, calculate_z, sigmoid, binary_cross_entropy
+
+from LogisticRegression.maths import Maths
+
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich import box
 
 
-if __name__ == "__main__":
+console = Console()
 
-    # ==========================================
-    # COULEURS ANSI
-    # ==========================================
 
-    RESET = "\033[0m"
-    BOLD = "\033[1m"
-    DIM = "\033[2m"
-    CYAN = "\033[38;2;80;190;220m"
-    GREEN = "\033[38;2;90;200;120m"
-    GOLD = "\033[38;2;255;200;70m"
-    RED = "\033[38;2;235;95;95m"
-    BORDER = "\033[38;2;110;118;129m"
+def display_title():
+    console.print(
+        Panel(
+            "[bold cyan]LOGISTIC REGRESSION[/bold cyan]\n"
+            "[white]Mathematical Analysis & Statistics[/white]\n"
+            "[dim]Harry Potter Houses Classification[/dim]",
+            border_style="cyan",
+            padding=(1, 2),
+            expand=True
+        )
+    )
 
-    def title(text):
-        print(f"\n{CYAN}{BOLD}{'═' * 58}{RESET}")
-        print(f"{CYAN}{BOLD}  {text}{RESET}")
-        print(f"{CYAN}{BOLD}{'═' * 58}{RESET}")
 
-    def result(label, value):
-        print(f"  {DIM}{label:<25}{RESET} {GREEN}{value}{RESET}")
+def display_table(title, columns, rows):
+    table = Table(
+        title=title,
+        box=box.ROUNDED,
+        border_style="cyan",
+        header_style="bold cyan",
+        show_lines=True
+    )
 
-    # ==========================================
-    # DONNEES DE TEST
-    # ==========================================
+    for column in columns:
+        table.add_column(column, justify="center")
+
+    for row in rows:
+        table.add_row(*[str(value) for value in row])
+
+    console.print(table)
+
+
+def main():
+
+    # --------------------------------------------------
+    # DATASET FICTIF
+    # --------------------------------------------------
 
     X = np.array([
         [0.80, 0.75, 0.70, 0.85],
@@ -37,8 +57,20 @@ if __name__ == "__main__":
         [0.30, 0.40, 0.35, 0.45]
     ])
 
-    weights = np.array([2.0, 1.5, 1.0, 2.5])
-    bias = -3.0
+    students = [
+        "Student 1",
+        "Student 2",
+        "Student 3",
+        "Student 4",
+        "Student 5"
+    ]
+
+    features = [
+        "Astronomy",
+        "Herbology",
+        "Charms",
+        "Defense"
+    ]
 
     y_true = np.array([
         "Gryffindor",
@@ -48,90 +80,176 @@ if __name__ == "__main__":
         "Slytherin"
     ])
 
-    house = "Gryffindor"
+    weights = np.array([2.0, 1.5, 1.0, 2.5])
+    bias = -3.0
 
-    # ==========================================
-    # TEST 1 : EXTERNAL MEAN
-    # ==========================================
+    houses = np.unique(y_true)
 
-    title("TEST 1 - EXTERNAL MEAN")
+    # --------------------------------------------------
+    # 1. STATISTIQUES DES FEATURES
+    # --------------------------------------------------
 
-    values = np.array([10, 15, 13, 9, 3])
-    mean = external_mean(values)
+    console.print("\n[bold yellow]1. FEATURE STATISTICS[/bold yellow]")
 
-    result("Values:", values)
-    result("Mean:", f"{mean:.4f}")
-    result("Expected:", f"{np.mean(values):.4f}")
+    feature_rows = []
 
-    # ==========================================
-    # TEST 2 : CALCULATE Z
-    # ==========================================
+    for i, feature in enumerate(features):
+        values = X[:, i]
 
-    title("TEST 2 - CALCULATE Z")
+        feature_rows.append([
+            feature,
+            f"{Maths.external_mean(values):.3f}",
+            f"{np.min(values):.3f}",
+            f"{np.max(values):.3f}",
+            f"{np.std(values):.3f}"
+        ])
 
-    z = calculate_z(X, weights, bias)
+    display_table(
+        "Feature Analysis",
+        ["Feature", "Mean", "Min", "Max", "Std"],
+        feature_rows
+    )
 
-    result("X shape:", X.shape)
-    result("Weights:", weights)
-    result("Bias:", bias)
-    result("Z:", np.round(z, 4))
+    # --------------------------------------------------
+    # 2. COMPARAISON DES MAISONS
+    # --------------------------------------------------
 
-    # ==========================================
-    # TEST 3 : SIGMOID
-    # ==========================================
+    console.print("\n[bold yellow]2. HOUSE COMPARISON[/bold yellow]")
 
-    title("TEST 3 - SIGMOID")
+    house_rows = []
 
-    predictions = sigmoid(z)
+    for house in houses:
+        mask = y_true == house
+        house_data = X[mask]
 
-    result("Z:", np.round(z, 4))
-    result("Probabilities:", np.round(predictions, 4))
+        house_rows.append([
+            house,
+            int(np.sum(mask)),
+            f"{np.mean(house_data):.3f}",
+            f"{np.mean(house_data, axis=0)[0]:.3f}",
+            f"{np.mean(house_data, axis=0)[1]:.3f}",
+            f"{np.mean(house_data, axis=0)[2]:.3f}",
+            f"{np.mean(house_data, axis=0)[3]:.3f}"
+        ])
 
-    print(f"\n  {DIM}Verification : toutes les probabilites "
-          f"sont comprises entre 0 et 1.{RESET}")
+    display_table(
+        "Average Grades by House",
+        ["House", "Students", "Global Mean",
+         "Astronomy", "Herbology", "Charms", "Defense"],
+        house_rows
+    )
 
-    valid = np.all((predictions >= 0) & (predictions <= 1))
+    # --------------------------------------------------
+    # 3. CALCULATE Z
+    # --------------------------------------------------
 
-    status = f"{GREEN}PASS{RESET}" if valid else f"{RED}FAIL{RESET}"
-    print(f"  Sigmoid validation: {status}")
+    console.print("\n[bold yellow]3. LOGISTIC REGRESSION - Z SCORES[/bold yellow]")
 
-    # ==========================================
-    # TEST 4 : BINARY CROSS ENTROPY
-    # ==========================================
+    z = Maths.calculate_z(X, weights, bias)
 
-    title("TEST 4 - BINARY CROSS ENTROPY")
+    z_rows = []
 
-    cost = binary_cross_entropy(y_true, predictions, house)
+    for student, score in zip(students, z):
+        z_rows.append([
+            student,
+            f"{score:.4f}"
+        ])
 
-    result("Target house:", house)
-    result("Real labels:", y_true)
-    result("Predictions:", np.round(predictions, 4))
-    result("Binary Cross-Entropy:", f"{cost:.6f}")
+    display_table(
+        "Linear Scores (Z)",
+        ["Student", "Z Score"],
+        z_rows
+    )
 
-    # ==========================================
-    # TABLEAU RECAPITULATIF
-    # ==========================================
+    # --------------------------------------------------
+    # 4. SIGMOID
+    # --------------------------------------------------
 
-    title("RECAPITULATIF DES TESTS")
+    console.print("\n[bold yellow]4. SIGMOID - PREDICTED PROBABILITIES[/bold yellow]")
 
-    tests = [
-        ("external_mean", mean == np.mean(values)),
-        ("calculate_z", z.shape == (len(X),)),
-        ("sigmoid", valid),
-        ("binary_cross_entropy", np.isfinite(cost))
-    ]
+    predictions = Maths.sigmoid(z)
 
-    print(f"\n  {BORDER}┌────────────────────────────┬──────────┐{RESET}")
-    print(f"  {BORDER}│{RESET} {BOLD}{'Fonction':<26}{RESET} {BORDER}│{RESET} {BOLD}{'Status':^8}{RESET} {BORDER}│{RESET}")
-    print(f"  {BORDER}├────────────────────────────┼──────────┤{RESET}")
+    prediction_rows = []
 
-    for name, passed in tests:
-        status = f"{GREEN}{BOLD}PASS{RESET}" if passed else f"{RED}{BOLD}FAIL{RESET}"
-        print(f"  {BORDER}│{RESET} {name:<26} {BORDER}│{RESET} {status:^17} {BORDER}│{RESET}")
+    for student, house, probability in zip(
+        students, y_true, predictions
+    ):
+        prediction_rows.append([
+            student,
+            house,
+            f"{probability:.2%}",
+            "[green]Positive[/green]" if probability >= 0.5
+            else "[red]Negative[/red]"
+        ])
 
-    print(f"  {BORDER}└────────────────────────────┴──────────┘{RESET}")
+    display_table(
+        "Gryffindor Probability",
+        ["Student", "Real House", "Probability", "Binary Prediction"],
+        prediction_rows
+    )
 
-    passed_count = sum(passed for _, passed in tests)
+    # --------------------------------------------------
+    # 5. BINARY CROSS ENTROPY PAR MAISON
+    # --------------------------------------------------
 
-    print(f"\n  {GOLD}{BOLD}{passed_count}/{len(tests)} TESTS VALIDES{RESET}")
-    print(f"{DIM}  Fin des tests mathematiques.{RESET}\n")
+    console.print("\n[bold yellow]5. BINARY CROSS ENTROPY[/bold yellow]")
+
+    bce_rows = []
+
+    for house in houses:
+        cost = Maths.binary_cross_entropy(
+            y_true,
+            predictions,
+            house
+        )
+
+        bce_rows.append([
+            house,
+            f"{cost:.6f}"
+        ])
+
+    display_table(
+        "Cost Comparison by House",
+        ["House", "Binary Cross Entropy"],
+        bce_rows
+    )
+
+    # --------------------------------------------------
+    # 6. FINAL SUMMARY
+    # --------------------------------------------------
+
+    console.print("\n[bold yellow]6. FINAL SUMMARY[/bold yellow]")
+
+    average_probability = Maths.external_mean(predictions)
+
+    predicted_count = np.sum(predictions >= 0.5)
+    actual_count = np.sum(y_true == houses[0])
+
+    summary = Table(
+        box=box.DOUBLE,
+        border_style="green",
+        show_header=False
+    )
+
+    summary.add_column("Statistic", style="bold white")
+    summary.add_column("Value", justify="right", style="cyan")
+
+    summary.add_row("Number of students", str(len(X)))
+    summary.add_row("Number of features", str(X.shape[1]))
+    summary.add_row("Number of houses", str(len(houses)))
+    summary.add_row("Mean predicted probability", f"{average_probability:.2%}")
+    summary.add_row("Actual Gryffindor students", str(actual_count))
+    summary.add_row("Predicted Gryffindor students", str(predicted_count))
+
+    console.print(summary)
+
+    console.print(
+        Panel(
+            "[bold green]STATISTICAL ANALYSIS COMPLETED[/bold green]",
+            border_style="green"
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
