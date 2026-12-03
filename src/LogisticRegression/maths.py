@@ -1,32 +1,43 @@
 import numpy as np
 
 
-# Fonction externe mean
-def external_mean(values):
-    return sum(values) / len(values)
+class Maths:
 
+    @staticmethod
+    def external_mean(values):
+        """
+        Calcul de la moyenne externe d'une liste de valeurs.
+        """
+        return sum(values) / len(values)
 
-# Calcul de Z -- Score d'un eleve apres avoir recupere ses notes et les poids des features concernees
-# Le bias est un parametre appris par le modele qui sert a decaler le score global, independement des notes de l'eleve
-def calculate_z(X: np.ndarray, weights: np.ndarray, bias: float) -> float:
-    return np.dot(X, weights) + bias
+    @staticmethod
+    def calculate_z(X: np.ndarray, weights: np.ndarray, bias: float) -> float:
+        """
+        Calcul de Z, le score d'un élève après avoir récupéré ses notes et les poids des features concernées.
+        Le bias est un paramètre appris par le modèle qui sert à décaler le score global, indépendamment des notes de l'élève.
+        """
+        return np.dot(X, weights) + bias
 
+    @staticmethod
+    def sigmoid(z: float) -> float:
+        """
+        Fonction Sigmoid -- Transforme mon resultat en une valeur comprise entre 0 et 1
+        C'est la derniere etape de l'algorithme de regression logistique: la prediction
+        """
+        return 1 / (1 + np.exp(-z))
 
-# Fonction Sigmoid -- Transforme mon resultat en une valeur comprise entre 0 et 1
-# C'est la derniere etape de mon algorithme de regression logistique: la prediction
-def sigmoid(z: float) -> float:
-    return 1 / (1 + np.exp(-z))
+    @staticmethod
+    def binary_cross_entropy(y_true: np.ndarray, y_pred: np.ndarray, house: str) -> float:
+        """
+        Calcul du cout (BCE) -- Compare les probabilites du modele aux veritables reponses du dataset d'entrainement
+        Donne une marge d'erreurs (log loss)
+        """
+        epsilon = 1e-15  # pour eviter le log(0)
+        y_binary = (y_true == house).astype(int)
 
+        y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
 
-# Calcul du cout (BCE) -- Compare les probabilites du modele aux veritables reponses du dataset d'entrainement
-# Donne une marge d'erreurs (log loss)
-def binary_cross_entropy(y_true: np.ndarray, y_pred: np.ndarray, house: str) -> float:
-    epsilon = 1e-15  # pour eviter le log(0)
-    y_binary = (y_true == house).astype(int)
+        values = y_binary * np.log(y_pred) + (1 - y_binary) * np.log(1 - y_pred)
+        cost_homemade = - Maths.external_mean(values)
 
-    y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
-
-    values = y_binary * np.log(y_pred) + (1 - y_binary) * np.log(1 - y_pred)
-    cost_homemade = - external_mean(values)
-
-    return cost_homemade
+        return cost_homemade
