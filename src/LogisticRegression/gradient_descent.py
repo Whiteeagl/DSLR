@@ -27,7 +27,7 @@ def gradient_descent(X, y_true, house, weights, bias, learning_rate, it):
         gw = np.dot(X.T, errors) / total
 
         # Bias gradient
-        gb = external_mean(errors, total)
+        gb = external_mean(errors)
 
         # Mise a jour des poids et du bias
         weights -= learning_rate * gw

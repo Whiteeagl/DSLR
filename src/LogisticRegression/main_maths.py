@@ -57,7 +57,7 @@ if __name__ == "__main__":
     title("TEST 1 - EXTERNAL MEAN")
 
     values = np.array([10, 15, 13, 9, 3])
-    mean = external_mean(values, len(values))
+    mean = external_mean(values)
 
     result("Values:", values)
     result("Mean:", f"{mean:.4f}")

@@ -2,8 +2,8 @@ import numpy as np
 
 
 # Fonction externe mean
-def external_mean(values, total):
-    return sum(values) / total
+def external_mean(values):
+    return sum(values) / len(values)
 
 
 # Calcul de Z -- Score d'un eleve apres avoir recupere ses notes et les poids des features concernees
@@ -27,6 +27,6 @@ def binary_cross_entropy(y_true: np.ndarray, y_pred: np.ndarray, house: str) -> 
     y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
 
     values = y_binary * np.log(y_pred) + (1 - y_binary) * np.log(1 - y_pred)
-    cost_homemade = - external_mean(values, len(y_binary))
+    cost_homemade = - external_mean(values)
 
     return cost_homemade
