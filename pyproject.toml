@@ -23,9 +23,14 @@ py-modules = [
     "stats",
     "describe",
     "main_test",
-    "histogram",
+    "histogram_plot",
     "class_histogram",
-    "scatter"
+    "scatter_plot",
+    "class_scatter",
+    "pair_plot",
+    "class_pair",
+    "maths",
+    "gradient_descent"
 ]
 
 [tool.setuptools.packages.find]
