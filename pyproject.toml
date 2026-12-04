@@ -31,7 +31,8 @@ py-modules = [
     "class_pair",
     "maths",
     "gradient_descent",
-    "logreg_train"
+    "logreg_train",
+    "file_management"
 ]
 
 [tool.setuptools.packages.find]
