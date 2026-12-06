@@ -1,7 +1,7 @@
 import numpy as np
 
 from DataManagement.clean import Clean
-from DataManagement.stats import Stats
+from DataManagement.stats import Stats, ALL_COLUMNS
 from DataManagement.normalize import Normalize
 from macro import HOUSE_COL_KEY
 
@@ -53,7 +53,15 @@ class DataPreprocessor:
         t_normalize = self.normalizer.fit(data=stats_clean).transform(data=t_clean)
 
         self.is_fitted = True
-        return {"labels": self.labels, "features": t_normalize}
+        
+        
+        return {
+            "labels": self.labels,
+            "features": t_normalize,
+            "feature_names": stats_clean.keys(),
+            "means": np.array(list(stats_clean.mean(column=ALL_COLUMNS).values())),
+            "stds": np.array(list(stats_clean.std(column=ALL_COLUMNS).values()))
+        }
 
 
     def transform_reverse(self, data):
