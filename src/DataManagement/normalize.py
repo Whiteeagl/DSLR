@@ -69,6 +69,21 @@ class _Standard(DT):
         self._data = None
         self._data_transformed = None
 
+    def load_parameters(self, means: np.ndarray, stds: np.ndarray) -> "_Standard":
+        """
+        Load mean and standard deviation parameters for normalization (prediction).
+        """
+        self._mean = np.asarray(means, dtype=np.float64)
+        self._std = np.asarray(stds, dtype=np.float64)
+
+        if self._mean.shape != self._std.shape:
+            raise ValueError("means and stds must have the same shape")
+
+        self._data = None
+        self._data_transformed = None
+
+        return self
+
     def fit(self, data: Stats) -> "_Standard":
 
         if not isinstance(data, Stats):
@@ -177,6 +192,17 @@ class Normalize(DT):
         self.algo = algo
         self.strat: DT = self.ALGORITHM[algo]()
         self.fitted = False
+
+    def load_parameters(self, means: np.ndarray, stds: np.ndarray) -> "Normalize":
+        """
+        Load mean and standard deviation parameters for normalization (prediction).
+        """
+        if self.algo != "standard":
+            raise ValueError('<Class: Normalize> : <method: "load_parameters"> : only for "standard" algorithm')
+
+        self.strat.load_parameters(means=means, stds=stds)
+        self.fitted = True
+        return self
 
     def fit(self, data: Stats) -> "Normalize":
 

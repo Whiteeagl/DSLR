@@ -1,0 +1,28 @@
+{
+    "features": [
+        "Astronomy",
+        "Herbology",
+        "Charms",
+        "Defense Against the Dark Arts"
+    ],
+    "means": [12.375, 12.625, 11.125, 12.0],
+    "stds": [4.610, 4.344, 3.796, 4.031],
+    "models": {
+        "Gryffindor": {
+            "weights": [0.12, 0.45, -0.21, 0.32],
+            "bias": -0.15
+        },
+        "Hufflepuff": {
+            "weights": [-0.12, 0.25, 0.31, 0.12],
+            "bias": 0.10
+        },
+        "Ravenclaw": {
+            "weights": [0.22, -0.15, 0.41, 0.12],
+            "bias": -0.05
+        },
+        "Slytherin": {
+            "weights": [0.32, 0.15, -0.11, 0.42],
+            "bias": 0.20
+        }
+    }
+}
