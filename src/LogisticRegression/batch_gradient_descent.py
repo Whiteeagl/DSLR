@@ -6,9 +6,11 @@ from rich import box
 from LogisticRegression.maths import Maths
 
 
+# Le Batch Gradient Descent fait une mise a jour apres avoir etudie toutes les donnees.
+# Il est precis et stable, mais peut vite etre couteux sur des grands jeux de donnees.
 class BatchGradientDescent:
     """
-    Difference entre le calcul du gradient et la descente de gradients
+    Difference entre le calcul du gradient et la descente de gradient
     Calcul du gradient: calcule la direction et le cout pour modifier les parametres du modele
     Descente de gradient: utilise le gradient pour mettre a jour les parametres du modele et reduire le cout
     """
