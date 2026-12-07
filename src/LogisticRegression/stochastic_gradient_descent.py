@@ -46,7 +46,25 @@ class StochasticGradientDescent:
         total = len(self.y_true)
         self.cost_history = []
 
+        # Coût initial AVANT entraînement
+        z_all = Maths.calculate_z(
+            self.X,
+            self.weights,
+            self.bias
+        )
+
+        y_all_pred = Maths.sigmoid(z_all)
+
+        initial_cost = Maths.binary_cross_entropy(
+            self.y_true,
+            y_all_pred,
+            self.house
+        )
+
+        self.cost_history.append(initial_cost)
+
         for _ in range(self.epochs):
+
             # Mélanger les observations à chaque epoch
             indices = np.random.permutation(total)
 
@@ -58,10 +76,11 @@ class StochasticGradientDescent:
 
                 z = Maths.calculate_z(self.X[i:i+1], self.weights, self.bias)
                 y_pred = Maths.sigmoid(z)
+                prediction = float(np.asarray(y_pred).squeeze())
 
                 # Gradient pour cette observation
-                dw = xi * (y_pred - yi)
-                db = y_pred - yi
+                dw = xi * (prediction - yi)
+                db = prediction - yi
 
                 # Mise a jour des parametres du modele
                 self.weights -= self.learning_rate * dw

@@ -23,9 +23,12 @@ def display_header():
     )
 
 
-def display_training_summary(all_models):
+def display_training_summary(all_models, algorithm="batch"):
+
+    console = Console()
+
     table = Table(
-        title="Training Summary",
+        title=f"{algorithm.upper()} - Training Summary",
         box=box.ROUNDED,
         border_style="cyan",
         header_style="bold cyan",
@@ -36,12 +39,15 @@ def display_training_summary(all_models):
     table.add_column("Initial Cost", justify="right")
     table.add_column("Final Cost", justify="right")
     table.add_column("Improvement", justify="right")
-    table.add_column("Iterations", justify="right")
+    table.add_column("Steps", justify="right")
     table.add_column("Status", justify="center")
 
     for house, model in all_models.items():
 
         costs = model.cost_history
+
+        if not costs:
+            continue
 
         initial_cost = costs[0]
         final_cost = costs[-1]
@@ -52,19 +58,29 @@ def display_training_summary(all_models):
         )
 
         status = (
-            "[green]CONVERGED[/green]"
+            "[green]IMPROVED[/green]"
             if final_cost < initial_cost
             else "[yellow]CHECK[/yellow]"
         )
+
+        # Nombre d'itérations ou d'époques selon l'algorithme
+        if algorithm == "batch":
+            steps = model.it
+            step_label = "Iterations"
+        else:
+            steps = model.epochs
+            step_label = "Epochs"
 
         table.add_row(
             house,
             f"{initial_cost:.6f}",
             f"{final_cost:.6f}",
             f"[green]{improvement:.2f}%[/green]",
-            str(model.it),
+            str(steps),
             status
         )
+
+    table.columns[4].header = step_label
 
     console.print(table)
 
