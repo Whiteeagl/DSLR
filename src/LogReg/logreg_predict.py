@@ -10,7 +10,7 @@ import json
 import numpy as np
 import pandas as pd
 from DataManagement.normalize import Normalize
-from LogReg.prediction.display_class import DisplayClass
+from LogReg.display_class import DisplayClass
 from LogisticRegression.maths import Maths
 
 

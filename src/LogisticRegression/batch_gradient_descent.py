@@ -45,6 +45,7 @@ class BatchGradientDescent:
         Cost_history : liste des couts pour chaque iteration (a enlever si on est hors test)
         Learning rate: taux d'apprentissage / pas a ajuster pour gerer la vitesse de convergence
         """
+
         total = len(self.y_true)
         y_binary = (self.y_true == self.house).astype(int)
         self.cost_history = []
