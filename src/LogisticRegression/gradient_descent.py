@@ -39,12 +39,14 @@ class GradientDescent:
         # Historique des couts
         self.cost_history = []
 
+
     def gradient_descent(self):
         """
         Calcul de la descente de gradient
         Cost_history : liste des couts pour chaque iteration (a enlever si on est hors test)
         Learning rate: taux d'apprentissage / pas a ajuster pour gerer la vitesse de convergence
         """
+
         total = len(self.y_true)
         y_binary = (self.y_true == self.house).astype(int)
         self.cost_history = []
@@ -69,6 +71,7 @@ class GradientDescent:
             self.bias -= self.learning_rate * gb
 
         return self.weights, self.bias, self.cost_history
+
 
     def print_cost_table(self):
         """

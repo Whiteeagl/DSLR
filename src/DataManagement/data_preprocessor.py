@@ -53,8 +53,8 @@ class DataPreprocessor:
         t_normalize = self.normalizer.fit(data=stats_clean).transform(data=t_clean)
 
         self.is_fitted = True
-        
-        
+
+
         return {
             "labels": self.labels,
             "features": t_normalize,
