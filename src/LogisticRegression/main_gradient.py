@@ -1,7 +1,7 @@
 
 import numpy as np
 
-from LogisticRegression.gradient_descent import GradientDescent
+from LogisticRegression.batch_gradient_descent import BatchGradientDescent
 
 from rich.console import Console
 from rich.table import Table
@@ -15,7 +15,7 @@ console = Console()
 def display_header():
     console.print(
         Panel(
-            "[bold cyan]GRADIENT DESCENT[/bold cyan]\n"
+            "[bold cyan]BATCH GRADIENT DESCENT[/bold cyan]\n"
             "[white]One-vs-Rest Training[/white]\n"
             "[dim]Harry Potter Houses Classification[/dim]",
             border_style="cyan",
@@ -137,7 +137,7 @@ def main():
     ]
 
     learning_rate = 0.1
-    iterations = 3000
+    iterations = 15000
 
     all_models = {}
 
@@ -153,7 +153,7 @@ def main():
             f"[bold cyan]Training {house}...[/bold cyan]"
         )
 
-        model = GradientDescent(
+        model = BatchGradientDescent(
             X=X,
             y_true=y_true,
             house=house,
@@ -166,7 +166,7 @@ def main():
         with console.status(
             f"[yellow]Optimizing {house}...[/yellow]"
         ):
-            model.gradient_descent()
+            model.batch_gradient_descent()
 
         all_models[house] = model
 

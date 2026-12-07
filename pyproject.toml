@@ -30,7 +30,7 @@ py-modules = [
     "pair_plot",
     "class_pair",
     "maths",
-    "gradient_descent",
+    "batch_gradient_descent",
     "logreg_train",
     "file_management"
 ]

@@ -1,19 +1,24 @@
 from pandas import read_csv, errors, DataFrame
 from numpy import zeros
 from dataclasses import dataclass, field
-from LogisticRegression.gradient_descent import GradientDescent
+
+from rich.console import Console
+from LogisticRegression.batch_gradient_descent import BatchGradientDescent
 from DataManagement.data_preprocessor import DataPreprocessor as DP
-from DataManagement.stats import Stats, ALL_COLUMNS
+from DataManagement.stats import Stats
+from LogisticRegression.main_gradient import display_training_summary
 from Model.file_management import FileManagement
 from macro import EXPORT_FILE
 
-#1 [x] Accepter dataset_train.csv en arg 
-#2 [x] Utiliser les modules de préparation et d'entraînement
-#3 [x] Sauvegarder les poids de tous les modèles
-#4 [x] Sauvegarder les paramètres de normalisation et les informations nécessaire à la prédiction
+# 1 [x] Accepter dataset_train.csv en arg 
+# 2 [x] Utiliser les modules de préparation et d'entraînement
+# 3 [x] Sauvegarder les poids de tous les modèles
+# 4 [x] Sauvegarder les paramètres de normalisation et les informations nécessaire à la prédiction
 #
-#  [x] Livrable : un progr. d entraînement exécutable depuis le terminal
+#   [x] Livrable : un progr. d entraînement exécutable depuis le terminal
 #            générant un fichier de modèles.
+
+console = Console()
 
 
 @dataclass(kw_only=True)
@@ -36,7 +41,6 @@ class LogisticTrain:
 
         self.stats_data = Stats(self.df_original)
 
-
     def _clean_file(self):
 
         # On initialise la classe DataPreprocessor pour le nettoyage
@@ -48,7 +52,6 @@ class LogisticTrain:
 
         return labels, features
 
-
     def train(self, learning_rate=0.1, iterations=3000, save=False):
 
         _l, _f = self._clean_file()
@@ -56,7 +59,7 @@ class LogisticTrain:
 
         for house in all_houses:
 
-            m = GradientDescent(
+            m = BatchGradientDescent(
                 X=_f,
                 y_true=_l,
                 house=house,
@@ -66,12 +69,14 @@ class LogisticTrain:
                 it=iterations
             )
 
-            m.gradient_descent()
+            m.batch_gradient_descent()
             self.models[house] = m
+
+            console.print("\n[bold yellow]2. TRAINING COMPARISON[/bold yellow]\n")
+            display_training_summary(self.models)
 
         if save:
             self._save()
-
 
     def _save(self):
 
