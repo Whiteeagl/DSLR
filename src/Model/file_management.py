@@ -30,8 +30,10 @@ class FileManagement:
             # Conversion des arrays NumPy en listes pour le JSON
             "models": {
                 house: {
-                    "weights": np.asarray(model["weights"]).tolist(),
-                    "bias": float(model["bias"])
+                    #"weights": np.asarray(model["weights"]).tolist(),
+                    #"bias": float(model["bias"])
+                    "weights": np.asarray(model.weights).tolist(),
+                    "bias": float(model.bias)
                 }
                 for house, model in models.items()}
         }
