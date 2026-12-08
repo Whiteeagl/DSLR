@@ -11,6 +11,16 @@ class Maths:
         return sum(values) / len(values)
 
     @staticmethod
+    def external_sum(values):
+        """
+        Calcul de la somme d'un set de donnees
+        """
+        total = 0
+        for x in values:
+            total += x
+        return total
+
+    @staticmethod
     def calculate_z(X: np.ndarray, weights: np.ndarray, bias: float) -> float:
         """
         Calcul de Z, le score d'un élève après avoir récupéré ses notes et les poids des features concernées.

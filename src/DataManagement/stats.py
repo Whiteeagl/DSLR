@@ -5,6 +5,7 @@ from typing import Optional, Union
 from numpy import ndarray
 
 from macro import (QUANTILE_25, QUANTILE_50, QUANTILE_75)
+from LogisticRegression.maths import Maths
 
 
 ColumnSelector = Optional[Union[str, list[str], tuple[str, ...]]]
@@ -160,14 +161,6 @@ class Stats:
 
         return self._compute(_max, column)
 
-    # SUM
-    def sum(self, column: ColumnSelector = None):
-
-        def _sum(c):
-            return sum(self._get_values(c))
-
-        return self._compute(_sum, column)
-
     # COUNT
     def count(self, column: ColumnSelector = None):
 
@@ -181,7 +174,7 @@ class Stats:
 
         def _mean(c):
             values = self._get_values(c)
-            return sum(values) / len(values)
+            return Maths.external_sum(values) / len(values)
 
         return self._compute(_mean, column)
 
@@ -192,7 +185,7 @@ class Stats:
             values = self._get_values(c)
             mean = self.mean(c)
 
-            return sum(
+            return Maths.external_sum(
                 (x - mean) ** 2 for x in values
             ) / len(values)
 
@@ -274,7 +267,7 @@ class Stats:
             ub = self.upper_bound(column=col)
             values = self._get_values(column=col)
 
-            return sum(1 for x in values if x <= lb or x >= ub)
+            return Maths.external_sum(1 for x in values if x <= lb or x >= ub)
 
         return self._compute(_count, columns)
 
