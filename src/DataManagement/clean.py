@@ -18,6 +18,15 @@ class Clean(DataTransformer):
             raise TypeError("Data must be from <class: Stats> type")
         return data
 
+    def load_parameters(self, fill_values, bounds, columns):
+        """
+        Load cleaning parameters learned during training.
+        """
+
+        self.fill_values = fill_values
+        self.bounds = bounds
+        self.columns = columns
+
     def fit(self, data: Stats) -> "Clean":
         """Apprend les bornes d'outliers et les valeurs de remplacement par colonne."""
 

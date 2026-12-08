@@ -39,7 +39,6 @@ class GradientDescent:
         # Historique des couts
         self.cost_history = []
 
-
     def gradient_descent(self):
         """
         Calcul de la descente de gradient
@@ -71,7 +70,6 @@ class GradientDescent:
             self.bias -= self.learning_rate * gb
 
         return self.weights, self.bias, self.cost_history
-
 
     def print_cost_table(self):
         """
