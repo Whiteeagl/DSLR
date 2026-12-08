@@ -3,6 +3,10 @@ from sys import argv
 from pandas import read_csv, errors, DataFrame
 from DataManagement.stats import Stats, ALL_COLUMNS
 
+from rich.console import Console
+from rich.table import Table
+from rich import box
+
 
 @dataclass(kw_only=True)
 class Describe:
@@ -24,7 +28,6 @@ class Describe:
             raise ValueError(f"{self.csv_file} : {e}") from e
 
         self.clean_data = Stats(self.df_original)
-
 
     def to_dataframe(self) -> DataFrame:
         """Crée et renvoie un nouveau DataFrame pandas à partir des métriques calculées"""
@@ -50,14 +53,10 @@ class Describe:
         stats = DataFrame(_stats, index=self.clean_data.keys()).T
         bonus_stats = DataFrame(_bonus_stats, index=self.clean_data.keys()).T
 
-        return {"Stn" : stats, "Stb" : bonus_stats}
+        return {"Stn": stats, "Stb": bonus_stats}
 
 
 if __name__ == "__main__":
-    from rich.console import Console
-    from rich.table import Table
-    from rich import box
-
     if len(argv) != 2:
         raise ValueError(f"Usage: python {argv[0]} <dataset.csv>")
 

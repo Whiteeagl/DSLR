@@ -1,10 +1,11 @@
 
-from pandas import DataFrame, notna
+from pandas import DataFrame
 from math import sqrt
 from typing import Optional, Union
 from numpy import ndarray
 
 from macro import (QUANTILE_25, QUANTILE_50, QUANTILE_75)
+from LogisticRegression.maths import Maths
 
 
 ColumnSelector = Optional[Union[str, list[str], tuple[str, ...]]]
@@ -39,7 +40,6 @@ class Stats:
 
         values: list = self.values()
     """
-
 
     def __init__(self, data: Union[DataFrame, ndarray]):
 
@@ -161,14 +161,6 @@ class Stats:
 
         return self._compute(_max, column)
 
-    # SUM
-    def sum(self, column: ColumnSelector = None):
-
-        def _sum(c):
-            return sum(self._get_values(c))
-
-        return self._compute(_sum, column)
-
     # COUNT
     def count(self, column: ColumnSelector = None):
 
@@ -182,7 +174,7 @@ class Stats:
 
         def _mean(c):
             values = self._get_values(c)
-            return sum(values) / len(values)
+            return Maths.external_sum(values) / len(values)
 
         return self._compute(_mean, column)
 
@@ -193,7 +185,7 @@ class Stats:
             values = self._get_values(c)
             mean = self.mean(c)
 
-            return sum(
+            return Maths.external_sum(
                 (x - mean) ** 2 for x in values
             ) / len(values)
 
@@ -245,7 +237,6 @@ class Stats:
 
         return self._compute(_quantile, column)
 
-
     def lower_bound(self, column: ColumnSelector = None):
 
         def _get_lower_bound(col):
@@ -256,7 +247,6 @@ class Stats:
             return q1 - 1.5 * (q3 - q1)
 
         return self._compute(_get_lower_bound, column)
-
 
     def upper_bound(self, column: ColumnSelector = None):
 
@@ -269,7 +259,6 @@ class Stats:
 
         return self._compute(_get_upper_bound, column)
 
-
     def outliers_count(self, columns: ColumnSelector = None):
 
         def _count(col):
@@ -278,10 +267,9 @@ class Stats:
             ub = self.upper_bound(column=col)
             values = self._get_values(column=col)
 
-            return sum(1 for x in values if x <= lb or x >= ub)
+            return Maths.external_sum(1 for x in values if x <= lb or x >= ub)
 
         return self._compute(_count, columns)
-    
 
     # MEDIAN
     def median(self, column: ColumnSelector = None):
@@ -295,7 +283,6 @@ class Stats:
     def values(self):
 
         return [v for v in self._column_cache.values()]
-
 
     # Par défaut sur toutes les colonnes dans le __init__
     def missing(self):

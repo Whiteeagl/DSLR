@@ -9,7 +9,8 @@ import argparse
 import json
 import numpy as np
 import pandas as pd
-from DataManagement.normalize import Normalize
+from DataManagement.stats import Stats
+from DataManagement.data_preprocessor import DataPreprocessor as DP
 from LogReg.display_class import DisplayClass
 from LogisticRegression.maths import Maths
 
@@ -44,13 +45,13 @@ def load_model_weights(weights_path):
     return weights_data
 
 
-def predict_houses(X_data, normalizer, models):
+def predict_houses(X_data, preprocessor, models):
     """
     Predict house probabilities using the logistic regression model.
     """
 
     # Standardize features
-    standardized_data = normalizer.transform(X_data)
+    standardized_data = preprocessor.transform(X_data)
     probabilities = {}
 
     # Calculate probabilities for each model
@@ -74,7 +75,7 @@ def generate_csv(predicted_houses, output_path='houses.csv'):
 
     results_df = pd.DataFrame({
         'Index': np.arange(len(predicted_houses)),
-        'House': predicted_houses,
+        'Hogwarts House': predicted_houses,
     })
     results_df.to_csv(output_path, index=False)
     return output_path
@@ -103,15 +104,25 @@ if __name__ == "__main__":
     models = model_data['models']
     houses = list(models.keys())
 
-    normalizer = Normalize(algo="standard")
-    normalizer.load_parameters(means=means, stds=stds)
+    stats_data = Stats(df[features])
+    _dp = DP(stats_data)
+
+    _dp.cleaner.load_parameters(
+        fill_values=model_data["fill_values"],
+        bounds=model_data["bounds"],
+        columns=model_data["columns"]
+    )
+    _dp.normalizer.load_parameters(
+        means=means,
+        stds=stds
+    )
+    _dp.is_fitted = True
 
     # ---------------------------------
     # 3. Predict house probabilities
     # ---------------------------------
 
-    X_data = df[features].values
-    probabilities = predict_houses(X_data, normalizer, models)
+    probabilities = predict_houses(stats_data, _dp, models)
     predicted_indices = np.argmax(probabilities, axis=1)
     predicted_houses = np.array(list(models.keys()))[predicted_indices]
 

@@ -9,7 +9,7 @@ from LogisticRegression.main_gradient import display_training_summary
 from Model.file_management import FileManagement
 from macro import EXPORT_FILE
 import sys
-from rich.prompt import Prompt 
+from rich.prompt import Prompt
 from rich.console import Console
 from rich.panel import Panel
 
@@ -77,7 +77,17 @@ class LogisticTrain:
 
             self.cleaned_data["means"] = self.cleaned_data["means"][resultat]
             self.cleaned_data["stds"] = self.cleaned_data["stds"][resultat]
+            self.cleaned_data["fill_values"] = {
+                col: self.cleaned_data["fill_values"][col]
+                for col in classes
+            }
 
+            self.cleaned_data["bounds"] = {
+                col: self.cleaned_data["bounds"][col]
+                for col in classes
+            }
+
+            self.cleaned_data["columns"] = classes
         all_houses = sorted(set(_l))
 
         for house in all_houses:
@@ -124,6 +134,9 @@ class LogisticTrain:
             models=self.models,
             means=self.cleaned_data["means"],
             stds=self.cleaned_data["stds"],
+            fill_values=self.cleaned_data["fill_values"],
+            bounds=self.cleaned_data["bounds"],
+            columns=self.cleaned_data["columns"],
             features=features
         )
 
