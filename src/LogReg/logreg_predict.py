@@ -75,7 +75,7 @@ def generate_csv(predicted_houses, output_path='houses.csv'):
 
     results_df = pd.DataFrame({
         'Index': np.arange(len(predicted_houses)),
-        'House': predicted_houses,
+        'Hogwarts House': predicted_houses,
     })
     results_df.to_csv(output_path, index=False)
     return output_path
