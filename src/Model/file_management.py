@@ -11,6 +11,9 @@ class FileManagement:
             models: dict = None,
             means: np.ndarray = None,
             stds: np.ndarray = None,
+            fill_values: dict = None,
+            bounds: dict = None,
+            columns: list = None,
             features: list = None
     ) -> None:
         """
@@ -27,15 +30,27 @@ class FileManagement:
             "features": features,
             "means": means.tolist(),
             "stds": stds.tolist(),
-            # Conversion des arrays NumPy en listes pour le JSON
+            "fill_values": {
+                col: float(value)
+                for col, value in fill_values.items()
+            },
+            "bounds": {
+                col: [float(bound[0]), float(bound[1])]
+                for col, bound in bounds.items()
+            },
+            "columns": columns,
+            # Conversion des arrays NumPy en listes pour le JSON et check si c'est un dict ou non
             "models": {
                 house: {
-                    #"weights": np.asarray(model["weights"]).tolist(),
-                    #"bias": float(model["bias"])
-                    "weights": np.asarray(model.weights).tolist(),
-                    "bias": float(model.bias)
+                    "weights": np.asarray(
+                        model["weights"] if isinstance(model, dict) else model.weights
+                    ).tolist(),
+                    "bias": float(
+                        model["bias"] if isinstance(model, dict) else model.bias
+                    )
                 }
-                for house, model in models.items()}
+                for house, model in models.items()
+            }
         }
 
         try:
@@ -60,6 +75,9 @@ class FileManagement:
                 "features": data["features"],
                 "means": np.array(data["means"]),
                 "stds": np.array(data["stds"]),
+                "fill_values": data["fill_values"],
+                "bounds": data["bounds"],
+                "columns": data["columns"],
                 "models": {
                     house: {
                         "weights": np.array(model["weights"]),

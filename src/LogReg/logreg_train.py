@@ -3,9 +3,13 @@ from numpy import zeros
 from dataclasses import dataclass, field
 from LogisticRegression.gradient_descent import GradientDescent
 from DataManagement.data_preprocessor import DataPreprocessor as DP
-from DataManagement.stats import Stats, ALL_COLUMNS
+from DataManagement.stats import Stats
 from Model.file_management import FileManagement
 from macro import EXPORT_FILE
+
+import sys
+from rich.console import Console
+from rich.panel import Panel
 
 
 @dataclass(kw_only=True)
@@ -28,7 +32,6 @@ class LogisticTrain:
 
         self.stats_data = Stats(self.df_original)
 
-
     def _clean_file(self):
 
         # On initialise la classe DataPreprocessor pour le nettoyage
@@ -40,7 +43,6 @@ class LogisticTrain:
         feature_names = self.cleaned_data["feature_names"]
 
         return labels, features, feature_names
-
 
     def train(self, learning_rate=0.1, iterations=3000, classes: list= None, save=False):
 
@@ -59,8 +61,17 @@ class LogisticTrain:
 
             self.cleaned_data["means"] = self.cleaned_data["means"][resultat]
             self.cleaned_data["stds"] = self.cleaned_data["stds"][resultat]
+            self.cleaned_data["fill_values"] = {
+                col: self.cleaned_data["fill_values"][col]
+                for col in classes
+            }
 
+            self.cleaned_data["bounds"] = {
+                col: self.cleaned_data["bounds"][col]
+                for col in classes
+            }
 
+            self.cleaned_data["columns"] = classes
         all_houses = sorted(set(_l))
 
         for house in all_houses:
@@ -82,7 +93,6 @@ class LogisticTrain:
             print(classes)
             self._save(features=classes)
 
-
     def _save(self, features=None):
 
         if not features:
@@ -93,13 +103,11 @@ class LogisticTrain:
             models=self.models,
             means=self.cleaned_data["means"],
             stds=self.cleaned_data["stds"],
+            fill_values=self.cleaned_data["fill_values"],
+            bounds=self.cleaned_data["bounds"],
+            columns=self.cleaned_data["columns"],
             features=features
         )
-
-
-import sys
-from rich.console import Console
-from rich.panel import Panel
 
 
 def main():
@@ -123,9 +131,9 @@ def main():
         # 2. Chargement et entraînement avec indicateur visuel
         with console.status(f"[bold cyan]Chargement et entraînement sur '{csv_file}'...[/bold cyan]", spinner="dots"):
             trainer = LogisticTrain(csv_file=csv_file)
-            
-            #_c = ["Herbology", "Astronomy", "Charms", "Ancient Runes", "Defense Against the Dark Arts"]
-            trainer.train(learning_rate=0.1, iterations=5000, classes=None, save=True)
+
+            _c = ["Herbology", "Astronomy", "Charms", "Ancient Runes", "Defense Against the Dark Arts"]
+            trainer.train(learning_rate=0.1, iterations=5000, classes=_c, save=True)
 
         # 3. Confirmation de succès
         console.print(

@@ -1,5 +1,5 @@
 
-from pandas import DataFrame, notna
+from pandas import DataFrame
 from math import sqrt
 from typing import Optional, Union
 from numpy import ndarray
@@ -39,7 +39,6 @@ class Stats:
 
         values: list = self.values()
     """
-
 
     def __init__(self, data: Union[DataFrame, ndarray]):
 
@@ -245,7 +244,6 @@ class Stats:
 
         return self._compute(_quantile, column)
 
-
     def lower_bound(self, column: ColumnSelector = None):
 
         def _get_lower_bound(col):
@@ -256,7 +254,6 @@ class Stats:
             return q1 - 1.5 * (q3 - q1)
 
         return self._compute(_get_lower_bound, column)
-
 
     def upper_bound(self, column: ColumnSelector = None):
 
@@ -269,7 +266,6 @@ class Stats:
 
         return self._compute(_get_upper_bound, column)
 
-
     def outliers_count(self, columns: ColumnSelector = None):
 
         def _count(col):
@@ -281,7 +277,6 @@ class Stats:
             return sum(1 for x in values if x <= lb or x >= ub)
 
         return self._compute(_count, columns)
-    
 
     # MEDIAN
     def median(self, column: ColumnSelector = None):
@@ -295,7 +290,6 @@ class Stats:
     def values(self):
 
         return [v for v in self._column_cache.values()]
-
 
     # Par défaut sur toutes les colonnes dans le __init__
     def missing(self):
