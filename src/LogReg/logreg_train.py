@@ -1,17 +1,21 @@
+import sys
+
 from pandas import read_csv, errors, DataFrame
 from numpy import zeros
 from dataclasses import dataclass, field
-from LogisticRegression.batch_gradient_descent import BatchGradientDescent
-from LogisticRegression.stochastic_gradient_descent import StochasticGradientDescent
-from DataManagement.data_preprocessor import DataPreprocessor as DP
-from DataManagement.stats import Stats
-from LogisticRegression.main_gradient import display_training_summary
-from Model.file_management import FileManagement
-from macro import EXPORT_FILE
-import sys
+
 from rich.prompt import Prompt
 from rich.console import Console
 from rich.panel import Panel
+
+from LogisticRegression.batch_gradient_descent import BatchGradientDescent
+from LogisticRegression.stochastic_gradient_descent import StochasticGradientDescent
+from LogisticRegression.mini_batch_gradient import MiniBatchGradientDescent
+from LogisticRegression.main_gradient import display_training_summary
+from DataManagement.data_preprocessor import DataPreprocessor as DP
+from DataManagement.stats import Stats
+from Model.file_management import FileManagement
+from macro import EXPORT_FILE
 
 
 @dataclass(kw_only=True)
@@ -57,7 +61,7 @@ class LogisticTrain:
     ):
 
         algorithm = algorithm.lower().strip()
-        if algorithm not in ("batch", "stochastic"):
+        if algorithm not in ("batch", "stochastic", "mini-batch"):
             raise ValueError(
                 "Algorithme inconnu. Choisir 'batch' ou 'stochastic'."
             )
@@ -104,6 +108,22 @@ class LogisticTrain:
                 )
 
                 m.batch_gradient_descent()
+
+            # FAIRE MINI BATCH
+            elif algorithm == "mini-batch":
+            
+                m = MiniBatchGradientDescent(
+                    X=_f,
+                    y_true=_l,
+                    house=house,
+                    weights=zeros(_f.shape[1]),
+                    bias=0.0,
+                    learning_rate=learning_rate,
+                    it=iterations,
+                    batch_size=32
+                )
+                m.mini_batch_gradient_descent()
+            
             else:
 
                 m = StochasticGradientDescent(
@@ -151,7 +171,7 @@ def main():
                 "[bold yellow]Usage :[/bold yellow] python logreg_train.py <dataset_train.csv>",
                 title="[bold red]Argument manquant ou invalide[/bold red]",
                 border_style="red",
-                expand=False
+                expand=False,
             )
         )
         sys.exit(1)
@@ -163,51 +183,73 @@ def main():
         Panel(
             "[bold cyan]Choisissez votre algorithme d'entraînement[/bold cyan]\n\n"
             "[1] Batch Gradient Descent (BGD)\n"
-            "[2] Stochastic Gradient Descent (SGD)",
+            "[2] Stochastic Gradient Descent (SGD)\n"
+            "[3] Mini-Batch Gradient Descent (M-BGD)",
             title="Training configuration",
             border_style="cyan",
-            expand=False
+            expand=False,
         )
     )
 
-    choice = Prompt.ask(
-        "[bold green]Votre choix[/bold green]",
-        choices=["1", "2"],
-        default="1"
-    )
-
-    algorithm = "batch" if choice == "1" else "stochastic"
-
     try:
-        # 2. Chargement et entraînement avec indicateur visuel
-        with console.status(f"[bold cyan]Chargement et entraînement sur '{csv_file}'...[/bold cyan]", spinner="dots"):
-            trainer = LogisticTrain(csv_file=csv_file)
+        choice = Prompt.ask(
+            "[bold green]Votre choix[/bold green]",
+            choices=["1", "2", "3"],
+            default="1",
+        )
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Entraînement annulé par l'utilisateur.[/yellow]")
+        sys.exit(0)
 
-            _c = ["Herbology", "Astronomy", "Charms", "Ancient Runes", "Defense Against the Dark Arts"]
+    algorithms = {
+        "1": "batch",
+        "2": "stochastic",
+        "3": "mini-batch",
+    }
+    algorithm = algorithms[choice]
+
+    # 3. Chargement, entraînement et affichage des résultats
+    try:
+        features = [
+            "Herbology",
+            "Astronomy",
+            "Charms",
+            "Ancient Runes",
+            "Defense Against the Dark Arts",
+        ]
+
+        with console.status(
+            f"[bold cyan]Chargement et entraînement ({algorithm}) sur '{csv_file}'...[/bold cyan]",
+            spinner="dots",
+        ):
+            trainer = LogisticTrain(csv_file=csv_file)
             trainer.train(
                 learning_rate=0.1,
                 algorithm=algorithm,
                 iterations=5000,
                 epochs=100,
-                classes=_c,
-                save=True
+                classes=features,
+                save=True,
             )
 
-            console.print("\n[bold yellow]2. TRAINING COMPARISON[/bold yellow]\n")
-            display_training_summary(trainer.models, algorithm)
+        # Affichage hors du bloc 'status' pour ne pas gêner le spinner
+        console.print("\n[bold yellow]TRAINING COMPARISON[/bold yellow]\n")
+        display_training_summary(trainer.models, algorithm)
 
-        # 3. Confirmation de succès
         console.print(
             Panel(
                 "[bold green]Entraînement terminé et paramètres sauvegardés avec succès ![/bold green]",
                 border_style="green",
-                expand=False
+                expand=False,
             )
         )
 
-    except ValueError as e:
-        console.print(f"[bold red]Erreur de fichier :[/bold red] {e}")
+    except (FileNotFoundError, ValueError) as e:
+        console.print(f"[bold red]Erreur de données :[/bold red] {e}")
         sys.exit(1)
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Entraînement interrompu.[/yellow]")
+        sys.exit(0)
     except Exception as e:
         console.print(f"[bold red]Erreur inattendue :[/bold red] {e}")
         sys.exit(1)
