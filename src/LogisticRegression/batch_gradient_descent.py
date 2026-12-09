@@ -6,9 +6,11 @@ from rich import box
 from LogisticRegression.maths import Maths
 
 
-class GradientDescent:
+# Le Batch Gradient Descent fait une mise a jour apres avoir etudie toutes les donnees.
+# Il est precis et stable, mais peut vite etre couteux sur des grands jeux de donnees.
+class BatchGradientDescent:
     """
-    Difference entre le calcul du gradient et la descente de gradients
+    Difference entre le calcul du gradient et la descente de gradient
     Calcul du gradient: calcule la direction et le cout pour modifier les parametres du modele
     Descente de gradient: utilise le gradient pour mettre a jour les parametres du modele et reduire le cout
     """
@@ -39,7 +41,7 @@ class GradientDescent:
         # Historique des couts
         self.cost_history = []
 
-    def gradient_descent(self):
+    def batch_gradient_descent(self):
         """
         Calcul de la descente de gradient
         Cost_history : liste des couts pour chaque iteration (a enlever si on est hors test)
@@ -56,6 +58,13 @@ class GradientDescent:
 
             log_loss = Maths.binary_cross_entropy(self.y_true, y_pred, self.house)
             self.cost_history.append(log_loss)
+
+            if len(self.cost_history) > 1:
+                improvement = abs(self.cost_history[-2] - self.cost_history[-1])
+
+                if improvement < 1e-6:
+                    print(f"Convergence atteinte apres {_ + 1} iterations.")
+                    break
 
             errors = y_pred - y_binary
 
@@ -79,7 +88,7 @@ class GradientDescent:
         console = Console()
 
         table = Table(
-            title=f"Gradient Descent - {self.house}",
+            title=f"Batch Gradient Descent - {self.house}",
             box=box.ROUNDED,
             border_style="cyan"
         )
