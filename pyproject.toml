@@ -15,24 +15,34 @@ dependencies = [
 
 [tool.setuptools]
 py-modules = [
-    "abstracted_class",
-    "clean",
-    "data_preprocessor",
     "data_transformer",
     "normalize",
+    "data_preprocessor",
+    "clean",
     "stats",
-    "describe",
-    "main_test",
-    "histogram_plot",
-    "class_histogram",
-    "scatter_plot",
-    "class_scatter",
-    "pair_plot",
-    "class_pair",
-    "maths",
+    "main_file_management",
+    "file_management",
+    "mini_batch_gradient",
     "batch_gradient_descent",
+    "main_stochastic",
+    "maths",
+    "stochastic_gradient_descent",
+    "main_maths",
+    "main_gradient",
+    "macro",
+    "class_scatter",
+    "class_pair",
+    "class_histogram",
+    "pair_plot",
+    "histogram_plot",
+    "scatter_plot",
+    "main_logreg_predict",
+    "main_logreg_train",
+    "display_class",
     "logreg_train",
-    "file_management"
+    "logreg_predict",
+    "performance_comparator",
+    "describe"
 ]
 
 [tool.setuptools.packages.find]

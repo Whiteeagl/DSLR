@@ -17,3 +17,13 @@ QUANTILE_75 = 0.75
 # EXPORT / IMPORT FILE'S NAME
 EXPORT_FILE = "model.json"
 IMPORT_FILE = "model.json"
+COMPARATOR_FILE = "tmp_model.json"
+
+# train
+FEATURES = [
+            "Herbology",
+            "Astronomy",
+            "Charms",
+            "Ancient Runes",
+            "Defense Against the Dark Arts"
+            ]
