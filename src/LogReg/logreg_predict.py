@@ -13,10 +13,12 @@ import pandas as pd
 from DataManagement.stats import Stats
 from DataManagement.data_preprocessor import DataPreprocessor as DP
 
-from LogReg.display_class import DisplayClass
-from LogReg.display_class import DisplayClass
 from LogisticRegression.maths import Maths
 
+from rich.panel import Panel
+from rich.console import Console
+
+console = Console()
 
 def parser_args() -> argparse.Namespace:
     """
@@ -83,6 +85,19 @@ def generate_csv(predicted_houses, output_path='houses.csv'):
     results_df.to_csv(output_path, index=False)
     return output_path
 
+def display_export_success(path, total):
+    """
+    Display a success message after generating the CSV file.
+    """
+    console.print()
+    console.print(Panel(
+        f"[bold green]Fichier généré avec succès ![/bold green]\n\n"
+        f"Fichier : [cyan]{path}[/cyan]\n"
+        f"Nombre de prédictions : [bold]{total}[/bold]",
+        title="Export CSV",
+        border_style="green"
+    ))
+
 
 if __name__ == "__main__":
 
@@ -130,15 +145,8 @@ if __name__ == "__main__":
     predicted_houses = np.array(list(models.keys()))[predicted_indices]
 
     # ---------------------------------
-    # 4. Display prediction statistics
-    # ---------------------------------
-
-    display = DisplayClass(probabilities)
-    display.display_house_statistics()
-
-    # ---------------------------------
-    # 5. Generate CSV file with predictions
+    # 4. Generate CSV file with predictions
     # ---------------------------------
 
     create_csv = generate_csv(predicted_houses, output_path='houses.csv')
-    display.display_export_success(create_csv, len(predicted_houses))
+    display_export_success(create_csv, len(predicted_houses))
