@@ -38,7 +38,7 @@ class FileManagement:
                 col: [float(bound[0]), float(bound[1])]
                 for col, bound in bounds.items()
             },
-            "columns": columns,
+            #"columns": columns,
             # Conversion des arrays NumPy en listes pour le JSON et check si c'est un dict ou non
             "models": {
                 house: {
@@ -77,7 +77,7 @@ class FileManagement:
                 "stds": np.array(data["stds"]),
                 "fill_values": data["fill_values"],
                 "bounds": data["bounds"],
-                "columns": data["columns"],
+                #"columns": data["columns"],
                 "models": {
                     house: {
                         "weights": np.array(model["weights"]),

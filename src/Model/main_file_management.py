@@ -137,7 +137,7 @@ def display_import_test(filepath):
         table.add_row("Stds", str(imported_data["stds"]))
         table.add_row("Fill values", str(imported_data["fill_values"]))
         table.add_row("Bounds", str(imported_data["bounds"]))
-        table.add_row("Columns", str(imported_data["columns"]))
+        table.add_row("Columns", str(imported_data["features"]))
 
         console.print(table)
 
@@ -207,7 +207,7 @@ def display_comparison(original_data, imported_data):
         "Stds": np.allclose(original_stds, imported_data["stds"]),
         "Fill values": original_fill_values == imported_data["fill_values"],
         "Bounds": original_bounds == imported_data["bounds"],
-        "Columns": original_columns == imported_data["columns"],
+        #"Columns": original_columns == imported_data["columns"],
         "Models": models_match
     }
 
