@@ -1,6 +1,5 @@
 
 from pandas import DataFrame
-from math import sqrt
 from typing import Optional, Union
 from numpy import ndarray
 
@@ -195,18 +194,17 @@ class Stats:
     def std(self, column: ColumnSelector = None):
 
         def _std(c):
-            return sqrt(self.var(c))
-
+            return self.var(c) ** 0.5
         return self._compute(_std, column)
 
     # RANGE
-    def range(self, column: ColumnSelector = None):
+    # def range(self, column: ColumnSelector = None):
 
-        def _range(c):
-            values = self._get_sorted(c)
-            return values[-1] - values[0]
+    #     def _range(c):
+    #         values = self._get_sorted(c)
+    #         return values[-1] - values[0]
 
-        return self._compute(_range, column)
+    #     return self._compute(_range, column)
 
     # QUANTILE
     def quantile(self, q: float, column: ColumnSelector = None):
