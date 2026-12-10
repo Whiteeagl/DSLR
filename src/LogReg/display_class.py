@@ -68,48 +68,6 @@ class DisplayClass:
         self.console.print()
         self.console.print(table)
 
-    def display_predictions(self, indices):
-        """
-        Display individual predictions with probabilities.
-        """
-
-        table = Table(
-            title="Prédictions individuelles",
-            box=box.ROUNDED,
-            show_lines=True
-        )
-
-        table.add_column("Index", justify="center", style="dim")
-
-        for house in self.houses:
-            table.add_column(house, justify="right")
-
-        table.add_column("Maison prédite", style="bold")
-
-        house_colors = {
-            "Gryffindor": "red",
-            "Hufflepuff": "yellow",
-            "Ravenclaw": "blue",
-            "Slytherin": "green"
-        }
-
-        for i, index in enumerate(indices):
-
-            row = [str(index)]
-
-            for probability in self.probabilities[i]:
-                row.append(f"{probability * 100:.1f} %")
-
-            predicted = self.predicted_houses[i]
-            color = house_colors.get(predicted, "white")
-
-            row.append(f"[{color}]{predicted}[/{color}]")
-
-            table.add_row(*row)
-
-        self.console.print()
-        self.console.print(table)
-
     def display_export_success(self, path, total):
         """
         Display a success message after generating the CSV file.
